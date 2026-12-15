@@ -3,539 +3,486 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#ff1493" />
+  <meta name="theme-color" content="#3b0718" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Bling Razr" />
-  <title>RAZR_BLING.EXE // Y2K Flip Phone</title>
+  <meta name="apple-mobile-web-app-title" content="St. Mark's AIM" />
+  <title>AIM 5.5 // St. Mark's Lions (Nov 2004)</title>
   <style>
     :root {
-      --shell: linear-gradient(145deg, #ff7eb9, #ff1493 48%, #b80066);
-      --trim: #ffd1e8;
-      --key: linear-gradient(180deg, #ff99c8, #e60073);
-      --lcd: linear-gradient(180deg, #1b1035, #3a1c71, #d76d77);
+      --burgundy: #3b0718;
+      --velvet: #19050c;
+      --gold: #e5c17b;
+      --aim-beige: #ece9d8;
+      --aim-blue: linear-gradient(90deg, #003399, #0058e6, #2786ff);
+      --goth-bar: linear-gradient(90deg, #4a0d24, #801336, #2b0918);
     }
-    body.skin-silver {
-      --shell: linear-gradient(145deg, #f3f4f6, #9ca3af 50%, #4b5563);
-      --trim: #ffffff;
-      --key: linear-gradient(180deg, #e5e7eb, #6b7280);
-    }
-    body.skin-blue {
-      --shell: linear-gradient(145deg, #7dd3fc, #0284c7 50%, #1e3a8a);
-      --trim: #e0f2fe;
-      --key: linear-gradient(180deg, #38bdf8, #0369a1);
-    }
-    body.skin-lime {
-      --shell: linear-gradient(145deg, #bef264, #65a30d 50%, #365314);
-      --trim: #ecfccb;
-      --key: linear-gradient(180deg, #a3e635, #4d7c0f);
-    }
-
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0; min-height: 100dvh;
-      background: radial-gradient(circle at top, #ff85d0, #9d4edd, #0ea5e9);
-      font-family: -apple-system, BlinkMacSystemFont, Tahoma, sans-serif;
+      background: radial-gradient(circle at top, #590d22, #260510, #0a0104);
+      font-family: 'Tahoma', sans-serif;
       display: flex; align-items: center; justify-content: center;
-      padding: 8px; color: #fff;
+      padding: 6px; color: #fff;
     }
 
-    .phone-wrap { width: 100%; max-width: 340px; display: flex; flex-direction: column; align-items: center; }
-
-    /* Antenna */
-    .antenna {
-      align-self: flex-end; margin-right: 36px; width: 22px; height: 26px;
-      background: var(--shell); border: 2px solid var(--trim); border-bottom: none;
-      border-radius: 10px 10px 0 0; box-shadow: 0 -2px 10px rgba(0,0,0,0.3);
+    /* Classic 2004 AIM Window Frame */
+    .aim-shell {
+      width: 100%; max-width: 520px; height: 95dvh; max-height: 780px;
+      background: var(--aim-beige); color: #111;
+      border-top: 3px solid #fff; border-left: 3px solid #fff;
+      border-right: 3px solid #404040; border-bottom: 3px solid #404040;
+      border-radius: 8px 8px 4px 4px;
+      box-shadow: 0 20px 55px rgba(0,0,0,0.85), 0 0 25px rgba(229,193,123,0.3);
+      display: flex; flex-direction: column; overflow: hidden;
     }
 
-    /* Upper Flip Lid */
-    .lid {
-      width: 100%; background: var(--shell);
-      border: 3px solid var(--trim); border-radius: 26px 26px 14px 14px;
-      padding: 14px 14px 10px;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.5), inset 0 2px 8px rgba(255,255,255,0.6);
-      transition: all 0.3s ease;
+    .titlebar {
+      background: var(--goth-bar); color: #fff;
+      padding: 7px 10px; display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; font-weight: bold; border-bottom: 2px solid var(--gold);
+    }
+    .run-man {
+      background: #ffcc00; color: #000; padding: 1px 5px; border-radius: 3px;
+      border: 1px solid #000; margin-right: 5px; font-size: 11px;
     }
 
-    .earpiece {
-      width: 54px; height: 6px; background: #222; border-radius: 4px;
-      margin: 0 auto 10px; border: 1px solid var(--trim);
+    /* Plot Selector Banner */
+    .plot-bar {
+      background: #2b0918; color: #f8e8ee; padding: 6px 8px;
+      display: flex; align-items: center; gap: 6px; font-size: 11px;
+      border-bottom: 1.5px solid var(--gold);
+    }
+    .plot-select {
+      flex: 1; background: #140309; color: var(--gold); border: 1px solid var(--gold);
+      padding: 4px 6px; border-radius: 4px; font-family: 'Tahoma', sans-serif; font-size: 11px; font-weight: bold;
     }
 
-    /* Main Inner LCD Screen */
-    .lcd {
-      width: 100%; height: 245px; background: var(--lcd);
-      border: 3px solid #111; border-radius: 10px;
-      box-shadow: inset 0 0 16px rgba(0,0,0,0.85), 0 0 10px rgba(255,255,255,0.35);
-      display: flex; flex-direction: column; overflow: hidden; position: relative;
-      font-family: monospace;
+    /* Sub-Navigation: Buddy List vs Active Chat */
+    .nav-strip {
+      background: #dcd8c0; padding: 5px 8px; display: flex; gap: 6px;
+      border-bottom: 1px solid #999; align-items: center; justify-content: space-between;
+    }
+    .win-btn {
+      background: linear-gradient(180deg, #ffffff, #dcd8c0);
+      border-top: 2px solid #fff; border-left: 2px solid #fff;
+      border-right: 2px solid #666; border-bottom: 2px solid #666;
+      color: #111; padding: 4px 9px; font-size: 11px; font-weight: bold;
+      cursor: pointer; border-radius: 3px;
+    }
+    .win-btn:active {
+      border-top: 2px solid #666; border-left: 2px solid #666;
+      border-right: 2px solid #fff; border-bottom: 2px solid #fff;
+    }
+    .win-btn.active { background: #801336; color: #fff; border-color: var(--gold); }
+
+    /* Views */
+    .view { flex: 1; display: none; flex-direction: column; overflow: hidden; }
+    .view.active { display: flex; }
+
+    /* BUDDY LIST VIEW */
+    .buddy-header {
+      background: #fff; margin: 6px; padding: 6px 8px;
+      border: 2px inset #ccc; display: flex; justify-content: space-between; align-items: center; font-size: 11px;
+    }
+    .buddy-scroll {
+      flex: 1; background: #fff; margin: 0 6px 6px; border: 2px inset #ccc;
+      overflow-y: auto; padding: 6px;
+    }
+    .group-title {
+      font-weight: bold; font-size: 11px; color: #801336;
+      background: #f3e8ec; padding: 4px 6px; border-radius: 3px; margin-bottom: 4px;
+    }
+    .buddy-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 8px; border-bottom: 1px solid #eee; cursor: pointer; font-size: 12px;
+    }
+    .buddy-row:hover { background: #fce7f3; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+    .st-online { background: #16a34a; }
+    .st-away { background: #f59e0b; }
+    .st-coma { background: #dc2626; animation: pulse 1.5s infinite; }
+    @keyframes pulse { 50% { opacity: 0.3; } }
+
+    .sn-sub { font-size: 10px; color: #666; display: block; margin-left: 14px; }
+
+    /* CHAT VIEW (GC & 1-on-1 DMs) */
+    .chat-target-bar {
+      background: #260712; color: var(--gold); padding: 6px 10px;
+      display: flex; justify-content: space-between; align-items: center; font-size: 11px;
+    }
+    .chat-log {
+      flex: 1; background: #fff; margin: 6px; border: 2px inset #ccc;
+      padding: 8px; overflow-y: auto; font-size: 12px; display: flex; flex-direction: column; gap: 7px;
+    }
+    .msg { line-height: 1.38; word-wrap: break-word; }
+    .msg .ts { font-size: 10px; color: #888; margin-right: 4px; }
+    .msg .sn { font-weight: bold; cursor: pointer; }
+    .msg .sn:hover { text-decoration: underline; }
+    .msg-sys { background: #fdf2f8; border-left: 3px solid #801336; padding: 5px 8px; font-style: italic; color: #590d22; font-size: 11px; }
+    .typing-bar { font-size: 10px; color: #666; font-style: italic; padding: 0 8px 4px; height: 16px; }
+
+    /* Quick Prompts & Input */
+    .quick-prompts {
+      display: flex; gap: 5px; overflow-x: auto; padding: 0 6px 5px; scrollbar-width: none;
+    }
+    .quick-prompts::-webkit-scrollbar { display: none; }
+    .q-chip {
+      background: #fff; border: 1px solid #999; padding: 3px 8px; border-radius: 12px;
+      font-size: 10px; white-space: nowrap; cursor: pointer; color: #3b0718; font-weight: bold;
+    }
+    .q-chip:hover { background: #fce7f3; border-color: #801336; }
+
+    .compose-row {
+      display: flex; gap: 6px; padding: 0 6px 8px;
+    }
+    .compose-input {
+      flex: 1; padding: 7px 9px; border: 2px inset #ccc; font-family: 'Tahoma', sans-serif; font-size: 12px; outline: none;
     }
 
-    .lcd-top {
-      background: rgba(0,0,0,0.5); padding: 3px 7px;
-      display: flex; justify-content: space-between; font-size: 11px; font-weight: bold;
+    /* Profile / Ship Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.78);
+      display: none; align-items: center; justify-content: center; z-index: 50; padding: 14px;
     }
-
-    .lcd-body { flex: 1; padding: 8px; overflow-y: auto; display: flex; flex-direction: column; }
-
-    .lcd-softkeys {
-      background: rgba(0,0,0,0.65); padding: 4px 8px;
-      display: flex; justify-content: space-between; font-size: 11px; font-weight: bold; color: #ffd1e8;
-    }
-
-    /* Closed Outer Screen Mode */
-    .closed-lid {
-      display: none; flex-direction: column; align-items: center; justify-content: center;
-      padding: 24px 12px; gap: 12px; text-align: center;
-    }
-    .outer-lcd {
-      width: 165px; height: 95px; background: linear-gradient(180deg, #090d16, #1e293b);
-      border: 3px solid var(--trim); border-radius: 12px; padding: 8px;
-      display: flex; flex-direction: column; justify-content: space-between;
-      font-family: monospace; box-shadow: inset 0 0 12px #00f0ff55;
-    }
-    .phone-wrap.closed .open-only { display: none !important; }
-    .phone-wrap.closed .closed-lid { display: flex; }
-
-    /* Center Flip Hinge */
-    .hinge {
-      width: 92%; height: 22px; background: linear-gradient(180deg, #fff, #9ca3af, #374151);
-      border: 2px solid #111; border-radius: 8px; margin: -2px 0; z-index: 5;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 10px; font-weight: 800; color: #111; cursor: pointer;
-      box-shadow: 0 4px 8px rgba(0,0,0,0.5);
-    }
-
-    /* Lower Keypad Base */
-    .base {
-      width: 100%; background: var(--shell);
-      border: 3px solid var(--trim); border-radius: 14px 14px 32px 32px;
-      padding: 10px 14px 16px;
-      box-shadow: 0 18px 35px rgba(0,0,0,0.6), inset 0 2px 8px rgba(255,255,255,0.5);
-    }
-
-    /* Navigation Cluster */
-    .nav-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .soft-btn {
-      width: 58px; height: 30px; background: var(--key); border: 2px solid var(--trim);
-      border-radius: 10px; color: #fff; font-size: 11px; font-weight: bold; cursor: pointer;
-    }
-    .dpad {
-      width: 74px; height: 54px; background: rgba(0,0,0,0.35); border: 2px solid var(--trim);
-      border-radius: 50%; display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center; justify-items: center;
-    }
-    .dpad button {
-      background: none; border: none; color: #fff; font-size: 12px; font-weight: bold; cursor: pointer; padding: 2px;
-    }
-    .dpad .ok {
-      background: var(--key); border: 1.5px solid #fff; border-radius: 50%; width: 26px; height: 26px; font-size: 10px;
-    }
-
-    .call-row { display: flex; justify-content: space-between; margin-bottom: 10px; gap: 10px; }
-    .call-btn { flex: 1; height: 30px; border-radius: 12px; border: 2px solid #fff; font-weight: bold; font-size: 13px; cursor: pointer; color: #fff; }
-    .call-btn.green { background: linear-gradient(180deg, #4ade80, #16a34a); }
-    .call-btn.red { background: linear-gradient(180deg, #f87171, #dc2626); }
-
-    /* T9 Number Grid */
-    .num-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
-    .num-key {
-      height: 38px; background: var(--key); border: 2px solid var(--trim);
-      border-radius: 12px; color: #fff; cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      box-shadow: 0 3px 0 rgba(0,0,0,0.45);
-    }
-    .num-key:active { transform: translateY(2px); box-shadow: none; }
-    .num-key b { font-size: 15px; line-height: 1; }
-    .num-key span { font-size: 8px; opacity: 0.85; letter-spacing: 1px; }
-
-    /* App UI Inside LCD */
-    .app-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
-    .app-icon {
-      background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.3);
-      border-radius: 8px; padding: 6px 2px; text-align: center; cursor: pointer; font-size: 10px;
-    }
-    .app-icon.sel, .app-icon:active { background: #ff1493; border-color: #fff; }
-    .app-icon div { font-size: 20px; margin-bottom: 2px; }
-    .list-item {
-      background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.25);
-      padding: 6px 8px; border-radius: 6px; margin-bottom: 5px; font-size: 11px;
-      display: flex; justify-content: space-between; align-items: center; cursor: pointer;
-    }
-    .lcd-input {
-      width: 100%; background: rgba(0,0,0,0.6); border: 1px solid #fff; color: #fff;
-      padding: 5px; border-radius: 5px; font-family: monospace; font-size: 11px; margin-bottom: 6px;
-    }
-    .mini-btn {
-      background: #ff1493; border: 1px solid #fff; color: #fff; padding: 4px 8px;
-      border-radius: 6px; font-size: 10px; font-weight: bold; cursor: pointer;
+    .modal-bg.open { display: flex; }
+    .profile-box {
+      width: 100%; max-width: 390px; background: var(--aim-beige); color: #111;
+      border: 3px solid #801336; border-radius: 8px; overflow: hidden;
     }
   </style>
 </head>
 <body>
-  <div class="phone-wrap" id="phone">
-    <div class="antenna"></div>
-
-    <!-- Top Flip Lid -->
-    <div class="lid">
-      <div class="earpiece"></div>
-
-      <!-- Inner Screen (Visible When Open) -->
-      <div class="lcd open-only" id="lcd">
-        <div class="lcd-top">
-          <span>📶 CINGULAR</span>
-          <span id="clockTop">12:00 PM</span>
-          <span>🔋100%</span>
-        </div>
-        <div class="lcd-body" id="screen"></div>
-        <div class="lcd-softkeys">
-          <span id="skLeft">MENU</span>
-          <span id="skMid">SELECT</span>
-          <span id="skRight">BACK</span>
-        </div>
-      </div>
-
-      <!-- Outer Screen (Visible When Closed) -->
-      <div class="closed-lid">
-        <div class="outer-lcd">
-          <div style="display:flex; justify-content:space-between; font-size:10px; color:#38bdf8;">
-            <span>📶 5BARS</span><span>🔋FULL</span>
-          </div>
-          <div style="font-size:20px; font-weight:bold; color:#ff69b4;" id="clockOuter">12:00</div>
-          <div style="font-size:10px; color:#fff;" id="outerAlert">✨ 1 NEW TEXT</div>
-        </div>
-        <button class="mini-btn" onclick="toggleFlip()">🔼 FLIP OPEN</button>
+  <div class="aim-shell">
+    <!-- Top Titlebar -->
+    <div class="titlebar">
+      <div><span class="run-man">🏃‍♂️</span><span>ST. MARK'S LIONS // AIM 5.5</span></div>
+      <div style="display:flex; gap:5px;">
+        <button class="win-btn" onclick="editUser()">👤 <span id="mySnDisplay">new_recruit04</span></button>
       </div>
     </div>
 
-    <!-- Center Hinge -->
-    <div class="hinge" onclick="toggleFlip()">▼ TAP HINGE TO FLIP ▼</div>
+    <!-- 32-Plot Selector Bar -->
+    <div class="plot-bar">
+      <span>🕯️ <b>PLOT:</b></span>
+      <select class="plot-select" id="plotSelect" onchange="loadPlot(this.value)"></select>
+      <button class="win-btn" onclick="nextPlot()">Next ▶</button>
+    </div>
 
-    <!-- Lower Keypad Base -->
-    <div class="base open-only">
-      <div class="nav-row">
-        <button class="soft-btn" onclick="leftSoft()">MENU</button>
-        <div class="dpad">
-          <div></div><button onclick="nav(-1)">▲</button><div></div>
-          <button onclick="nav(-1)">◀</button><button class="ok" onclick="okSoft()">OK</button><button onclick="nav(1)">▶</button>
-          <div></div><button onclick="nav(1)">▼</button><div></div>
+    <!-- View Switcher -->
+    <div class="nav-strip">
+      <div style="display:flex; gap:5px;">
+        <button class="win-btn active" id="btnChatView" onclick="showView('chat')">💬 Chat Room</button>
+        <button class="win-btn" id="btnBuddyView" onclick="showView('buddies')">👥 Buddy List (10)</button>
+      </div>
+      <span style="font-size:10px; color:#590d22; font-weight:bold;" id="dateBadge">Nov 2004</span>
+    </div>
+
+    <!-- VIEW 1: ACTIVE CHAT (GROUP CHAT OR 1-ON-1 DM) -->
+    <div class="view active" id="view-chat">
+      <div class="chat-target-bar">
+        <span id="chatHeaderTitle">💬 #The_Lions_2004 (Squad Group Chat)</span>
+        <div style="display:flex; gap:4px;">
+          <button class="win-btn" style="padding:2px 6px; font-size:10px;" onclick="openGroupChat()">#GC</button>
+          <button class="win-btn" style="padding:2px 6px; font-size:10px;" onclick="triggerDrama()">⚡ Spark Drama</button>
         </div>
-        <button class="soft-btn" onclick="rightSoft()">BACK</button>
       </div>
 
-      <div class="call-row">
-        <button class="call-btn green" onclick="makeCall()">📞 CALL</button>
-        <button class="call-btn red" onclick="goHome()">📵 END</button>
+      <div class="chat-log" id="chatLog"></div>
+      <div class="typing-bar" id="typingBar"></div>
+
+      <div class="quick-prompts" id="quickPrompts">
+        <span class="q-chip" onclick="sendQuick('what really happened at the devils house on halloween?')">🕯️ Devil's House</span>
+        <span class="q-chip" onclick="sendQuick('did anyone else have a dream about grace last night?')">👁️ Visions of Grace</span>
+        <span class="q-chip" onclick="sendQuick('anya and elise are acting weird around each other...')">💖 Anyalise</span>
+        <span class="q-chip" onclick="sendQuick('katie and claire are inseparable lately')">💋 Bluntbarbie</span>
+        <span class="q-chip" onclick="sendQuick('is lisbeth blackmailing someone on the squad?')">🐍 Lisbeth's Secret</span>
       </div>
 
-      <div class="num-grid" id="numGrid"></div>
+      <div class="compose-row">
+        <input class="compose-input" id="msgInput" placeholder="Send instant message..." onkeydown="if(event.key==='Enter') sendMessage()" />
+        <button class="win-btn active" onclick="sendMessage()">Send</button>
+      </div>
+    </div>
+
+    <!-- VIEW 2: BUDDY LIST (ALL 10 CHARACTERS) -->
+    <div class="view" id="view-buddies">
+      <div class="buddy-header">
+        <div>
+          <b>ScreenName:</b> <span id="buddyMySn">new_recruit04</span><br/>
+          <span style="font-size:10px; color:#666;" id="buddyMyAway">Away: "Everett, NY • Nov 2004"</span>
+        </div>
+        <button class="win-btn" onclick="editUser()">Edit Away</button>
+      </div>
+      <div class="buddy-scroll" id="buddyListContainer"></div>
     </div>
   </div>
 
+  <!-- Character Bio & Ship Modal -->
+  <div class="modal-bg" id="bioModal">
+    <div class="profile-box">
+      <div class="titlebar">
+        <span id="bioTitle">Buddy Info</span>
+        <button class="win-btn" onclick="document.getElementById('bioModal').classList.remove('open')">✖</button>
+      </div>
+      <div style="padding:12px; font-size:12px; display:flex; flex-direction:column; gap:8px;" id="bioBody"></div>
+    </div>
+  </div>
+
+  <!-- External Data Files for 500+ Lines & 32 Plots -->
+  <script src="characters.js"></script>
+  <script src="plots.js"></script>
   <script>
-    const screen = document.getElementById('screen');
-    let curView = 'home', dialStr = '', menuIdx = 0, activeTone = 0, skinIdx = 0, wallIdx = 0;
-    let awayMsg = localStorage.getItem('rz_away') || 'brb shopping at the mall xoxo';
-    let texts = JSON.parse(localStorage.getItem('rz_sms') || '[{"from":"BESTIE","msg":"omg did u get the new pink razr?!"},{"from":"CRUSH <3","msg":"call me after school ;)"}]');
-    let memos = JSON.parse(localStorage.getItem('rz_memos') || '[]');
-    let mediaRec = null, memoChunks = [], isRecMemo = false, audioCtx = null;
+    let mySn = localStorage.getItem('tb04_sn') || 'new_recruit04';
+    let myAway = localStorage.getItem('tb04_away') || 'Everett, NY • Nov 2004';
+    let activeTarget = 'GC'; // 'GC' or character ID
+    let activePlotIdx = 0;
+    let linePointers = {}; // Tracks 50+ lines per character without repeating!
 
-    const SKINS = ['', 'skin-silver', 'skin-blue', 'skin-lime'];
-    const WALLS = [
-      'linear-gradient(180deg, #1b1035, #3a1c71, #d76d77)',
-      'linear-gradient(180deg, #ff007f, #7928ca, #0070f3)',
-      'linear-gradient(180deg, #0f172a, #0284c7, #38bdf8)',
-      'linear-gradient(180deg, #14532d, #16a34a, #bef264)'
-    ];
+    document.getElementById('mySnDisplay').innerText = mySn;
+    document.getElementById('buddyMySn').innerText = mySn;
+    document.getElementById('buddyMyAway').innerText = `Away: "${myAway}"`;
 
-    const RINGTONES = [
-      { name: 'Hello Moto 2004', notes: [523,659,784,1046,784,659,784,1046] },
-      { name: 'Classic Nokia', notes: [659,587,370,415,554,494,294,330,494,440,277,330,440] },
-      { name: 'Cyber Pop', notes: [440,554,659,880,659,880,987,1174] },
-      { name: 'Angel Chimes', notes: [784,987,1174,1567,1318,1174,987,784] },
-      { name: 'Euroclub Synth', notes: [330,330,440,330,494,330,523,494] },
-      { name: 'Bling Alert', notes: [880,1174,880,1318,880,1567] }
-    ];
-
-    const APPS = [
-      { id: 'tones', icon: '🎵', name: 'Ringtones' },
-      { id: 'memos', icon: '🎙️', name: 'Voice Memo' },
-      { id: 'sms', icon: '💬', name: 'SMS Texts' },
-      { id: 'aim', icon: '🏃‍♂️', name: 'AIM Away' },
-      { id: '8ball', icon: '🎱', name: '8-Ball' },
-      { id: 'theme', icon: '🎨', name: 'Skins' }
-    ];
-
-    // Build Keypad
-    const KEYS = [
-      ['1','.,!'],['2','ABC'],['3','DEF'],
-      ['4','GHI'],['5','JKL'],['6','MNO'],
-      ['7','PQRS'],['8','TUV'],['9','WXYZ'],
-      ['*','TONE'],['0','+'],['#','SKIN']
-    ];
-    const DTMF = { '1':697,'2':730,'3':770,'4':810,'5':852,'6':890,'7':941,'8':980,'9':1020,'*':620,'0':660,'#':1100 };
-
-    document.getElementById('numGrid').innerHTML = KEYS.map(([n, sub]) =>
-      `<button class="num-key" onclick="pressKey('${n}')"><b>${n}</b><span>${sub}</span></button>`
-    ).join('');
-
-    function beep(freq, dur = 0.14, type = 'triangle') {
+    function aimSound(freq1, freq2) {
       try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-        o.type = type; o.frequency.value = freq;
-        g.gain.setValueAtTime(0.14, audioCtx.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-        o.connect(g); g.connect(audioCtx.destination);
-        o.start(); o.stop(audioCtx.currentTime + dur);
+        const ac = new (window.AudioContext || window.webkitAudioContext)();
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(freq1, ac.currentTime);
+        o.frequency.exponentialRampToValueAtTime(freq2, ac.currentTime + 0.13);
+        g.gain.setValueAtTime(0.09, ac.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.14);
+        o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.14);
       } catch (e) {}
     }
 
-    function playRingtone(idx) {
-      const seq = RINGTONES[idx].notes;
-      seq.forEach((f, i) => setTimeout(() => beep(f, 0.16, 'square'), i * 160));
-    }
-
-    function updateClocks() {
+    function nowStamp() {
       const d = new Date();
       let h = d.getHours(), m = String(d.getMinutes()).padStart(2, '0');
-      const ampm = h >= 12 ? 'PM' : 'AM';
+      const ap = h >= 12 ? 'PM' : 'AM';
       h = h % 12 || 12;
-      document.getElementById('clockTop').innerText = `${h}:${m} ${ampm}`;
-      document.getElementById('clockOuter').innerText = `${h}:${m}`;
-    }
-    setInterval(updateClocks, 1000);
-    updateClocks();
-
-    function toggleFlip() {
-      const p = document.getElementById('phone');
-      p.classList.toggle('closed');
-      beep(p.classList.contains('closed') ? 220 : 520, 0.12);
+      return `${h}:${m}:${String(d.getSeconds()).padStart(2, '0')} ${ap}`;
     }
 
-    function pressKey(k) {
-      beep(DTMF[k] || 750, 0.1);
-      if (k === '#') { cycleSkin(); return; }
-      if (k === '*' && curView === 'home') { playRingtone(activeTone); return; }
-      if (curView === 'home' || curView === 'dial') {
-        dialStr += k;
-        renderDial();
+    function showView(v) {
+      document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+      document.getElementById('view-' + v).classList.add('active');
+      document.getElementById('btnChatView').classList.toggle('active', v === 'chat');
+      document.getElementById('btnBuddyView').classList.toggle('active', v === 'buddies');
+    }
+
+    function editUser() {
+      const s = prompt('Your 2004 AIM ScreenName:', mySn);
+      if (s && s.trim()) {
+        mySn = s.trim(); localStorage.setItem('tb04_sn', mySn);
+        document.getElementById('mySnDisplay').innerText = mySn;
+        document.getElementById('buddyMySn').innerText = mySn;
+      }
+      const a = prompt('Your Away Message:', myAway);
+      if (a !== null) {
+        myAway = a.trim() || 'online'; localStorage.setItem('tb04_away', myAway);
+        document.getElementById('buddyMyAway').innerText = `Away: "${myAway}"`;
       }
     }
 
-    function makeCall() {
-      if (!dialStr) { playRingtone(activeTone); return; }
-      curView = 'calling';
-      setSoft('RING', 'CALLING', 'END');
-      playRingtone(activeTone);
-      screen.innerHTML = `
-        <div style="text-align:center; margin:auto;">
-          <div style="font-size:34px; margin-bottom:6px;">📞</div>
-          <div style="font-size:12px; color:#38bdf8;">DIALING...</div>
-          <div style="font-size:18px; font-weight:bold; margin:6px 0;">${dialStr}</div>
-          <div style="font-size:10px; opacity:0.8;">♪ ${RINGTONES[activeTone].name}</div>
-        </div>`;
-    }
-
-    function goHome() {
-      curView = 'home'; dialStr = '';
-      setSoft('MENU', 'APPS', 'RING');
-      screen.innerHTML = `
-        <div style="text-align:center; margin:auto;">
-          <div style="font-size:11px; color:#ffd1e8; letter-spacing:1px;">★ BLING WIRELESS ★</div>
-          <div style="font-size:26px; font-weight:bold; margin:6px 0; text-shadow:0 0 8px #ff1493;">${document.getElementById('clockTop').innerText}</div>
-          <div style="background:rgba(0,0,0,0.45); border:1px solid #fff5; border-radius:6px; padding:5px; font-size:10px; font-style:italic;">
-            💬 "${awayMsg}"
-          </div>
-          <div style="font-size:10px; margin-top:8px; opacity:0.85;">Press OK for Apps • * for Ringtone</div>
-        </div>`;
-    }
-
-    function renderDial() {
-      curView = 'dial';
-      setSoft('CALL', 'CALL', 'CLEAR');
-      screen.innerHTML = `
-        <div style="margin:auto; text-align:center; width:100%;">
-          <div style="font-size:11px; color:#38bdf8;">ENTER NUMBER:</div>
-          <div style="font-size:20px; font-weight:bold; background:rgba(0,0,0,0.5); padding:8px; border-radius:6px; margin-top:6px; word-break:break-all;">${dialStr}</div>
-        </div>`;
-    }
-
-    function openMenu() {
-      curView = 'menu';
-      setSoft('HOME', 'OPEN', 'BACK');
-      screen.innerHTML = `
-        <div style="font-size:11px; font-weight:bold; text-align:center; border-bottom:1px solid #fff3; padding-bottom:3px;">★ Y2K APP MENU ★</div>
-        <div class="app-grid">
-          ${APPS.map((a, i) => `<div class="app-icon ${i === menuIdx ? 'sel' : ''}" onclick="launchApp('${a.id}')"><div>${a.icon}</div>${a.name}</div>`).join('')}
-        </div>`;
-    }
-
-    function nav(dir) {
-      beep(600, 0.06);
-      if (curView === 'menu') {
-        menuIdx = (menuIdx + dir + APPS.length) % APPS.length;
-        openMenu();
+    function initApp() {
+      if (typeof CHARACTERS === 'undefined' || typeof PLOTS === 'undefined') {
+        document.getElementById('chatLog').innerHTML = `<div class="msg-sys">⚠️ Waiting for <b>characters.js</b> and <b>plots.js</b> to be added to your GitHub folder!</div>`;
+        return;
       }
-    }
 
-    function leftSoft() {
-      if (curView === 'dial') makeCall();
-      else openMenu();
-    }
+      // Populate 32 Plots Dropdown
+      const sel = document.getElementById('plotSelect');
+      sel.innerHTML = PLOTS.map((p, i) => `<option value="${i}">Plot ${String(i + 1).padStart(2, '0')}: ${p.title}</option>`).join('');
 
-    function okSoft() {
-      if (curView === 'home') openMenu();
-      else if (curView === 'menu') launchApp(APPS[menuIdx].id);
-      else if (curView === 'dial') makeCall();
-    }
-
-    function rightSoft() {
-      if (curView === 'dial') {
-        dialStr = dialStr.slice(0, -1);
-        dialStr ? renderDial() : goHome();
-      } else if (curView === 'home') {
-        playRingtone(activeTone);
-      } else if (curView === 'menu') {
-        goHome();
-      } else {
-        openMenu();
-      }
-    }
-
-    function setSoft(l, m, r) {
-      document.getElementById('skLeft').innerText = l;
-      document.getElementById('skMid').innerText = m;
-      document.getElementById('skRight').innerText = r;
-    }
-
-    function launchApp(id) {
-      curView = id;
-      setSoft('MENU', 'OK', 'BACK');
-      if (id === 'tones') {
-        screen.innerHTML = `<div style="font-size:11px; font-weight:bold; margin-bottom:4px;">🎵 POLYPHONIC RINGTONES</div>` +
-          RINGTONES.map((t, i) => `
-            <div class="list-item" onclick="selectTone(${i})">
-              <span>${i === activeTone ? '💖' : '🎶'} ${t.name}</span>
-              <button class="mini-btn">▶ PLAY</button>
-            </div>`).join('');
-      } else if (id === 'memos') {
-        renderMemos();
-      } else if (id === 'sms') {
-        renderSMS();
-      } else if (id === 'aim') {
-        screen.innerHTML = `
-          <div style="font-size:11px; font-weight:bold; margin-bottom:6px;">🏃‍♂️ AIM AWAY MESSAGE</div>
-          <input class="lcd-input" id="awayIn" value="${awayMsg}" />
-          <button class="mini-btn" onclick="saveAway()">💾 SET STATUS</button>`;
-      } else if (id === '8ball') {
-        const ans = ['SO FETCH! ✨', 'DEFINITELY YES 💖', 'ASK AGAIN LATER 🔮', 'AS IF! 🙄', '100% BLING 💎', 'SIGNS POINT TO YES 🌟'];
-        const pick = ans[Math.floor(Math.random() * ans.length)];
-        screen.innerHTML = `
-          <div style="margin:auto; text-align:center;">
-            <div style="font-size:36px;">🎱</div>
-            <div style="font-size:13px; font-weight:bold; margin:8px 0; color:#ffd1e8;">${pick}</div>
-            <button class="mini-btn" onclick="launchApp('8ball')">SHAKE AGAIN</button>
+      // Populate Buddy List
+      const bList = document.getElementById('buddyListContainer');
+      bList.innerHTML = `
+        <div class="group-title">▼ St. Mark's Lions Squad (${CHARACTERS.length}/${CHARACTERS.length})</div>
+        <div class="buddy-row" onclick="openGroupChat()" style="background:#fdf2f8;">
+          <div><span class="status-dot st-online"></span><b>#The_Lions_2004 (Group Chat)</b><span class="sn-sub">All active squad members online</span></div>
+          <button class="win-btn">Join GC</button>
+        </div>
+      ` + CHARACTERS.map(c => {
+        const dotCls = c.status === 'coma' ? 'st-coma' : (c.status === 'away' ? 'st-away' : 'st-online');
+        return `
+          <div class="buddy-row" onclick="openDM('${c.id}')">
+            <div>
+              <span class="status-dot ${dotCls}"></span><b>${c.sn}</b> <span style="font-size:11px; color:#801336;">(${c.name})</span>
+              <span class="sn-sub">${c.away}</span>
+            </div>
+            <div style="display:flex; gap:4px;" onclick="event.stopPropagation()">
+              <button class="win-btn" onclick="inspectBio('${c.id}')">Info</button>
+              <button class="win-btn active" onclick="openDM('${c.id}')">IM</button>
+            </div>
           </div>`;
-      } else if (id === 'theme') {
-        screen.innerHTML = `
-          <div style="font-size:11px; font-weight:bold; margin-bottom:8px;">🎨 PHONE CUSTOMIZER</div>
-          <button class="mini-btn" style="width:100%; margin-bottom:8px;" onclick="cycleSkin()">📱 CHANGE SHELL COLOR</button>
-          <button class="mini-btn" style="width:100%;" onclick="cycleWall()">🖼️ CHANGE LCD WALLPAPER</button>`;
+      }).join('');
+
+      loadPlot(0);
+    }
+
+    function inspectBio(id) {
+      const c = CHARACTERS.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById('bioTitle').innerText = `${c.sn} — Buddy Profile`;
+      document.getElementById('bioBody').innerHTML = `
+        <div><b>Character:</b> ${c.name} (${c.role})</div>
+        <div><b>ScreenName:</b> ${c.sn}</div>
+        <div><b>Canon Ships:</b> ${c.ships}</div>
+        <div style="background:#fff; border:1px solid #ccc; padding:8px; font-style:italic;">"${c.bio}"</div>
+        <div><b>Total Voice Lines Loaded:</b> ${c.lines.length} unique lines</div>
+        <button class="win-btn active" onclick="document.getElementById('bioModal').classList.remove('open'); openDM('${c.id}')">💬 Send Instant Message</button>
+      `;
+      document.getElementById('bioModal').classList.add('open');
+    }
+
+    function openGroupChat() {
+      activeTarget = 'GC';
+      document.getElementById('chatHeaderTitle').innerText = '💬 #The_Lions_2004 (Squad Group Chat)';
+      showView('chat');
+      loadPlot(activePlotIdx);
+    }
+
+    function openDM(id) {
+      const c = CHARACTERS.find(x => x.id === id);
+      if (!c) return;
+      activeTarget = id;
+      document.getElementById('chatHeaderTitle').innerText = `💌 Instant Message with ${c.sn} (${c.name})`;
+      showView('chat');
+      const log = document.getElementById('chatLog');
+      log.innerHTML = `<div class="msg-sys">*** Direct IM Session with ${c.sn} • Away: "${c.away}" ***</div>`;
+      appendCharLine(c, getNextLine(c, 'general'));
+    }
+
+    function loadPlot(idx) {
+      activePlotIdx = parseInt(idx);
+      document.getElementById('plotSelect').value = activePlotIdx;
+      const plot = PLOTS[activePlotIdx];
+      document.getElementById('dateBadge').innerText = plot.date;
+
+      if (activeTarget !== 'GC') {
+        activeTarget = 'GC';
+        document.getElementById('chatHeaderTitle').innerText = '💬 #The_Lions_2004 (Squad Group Chat)';
+      }
+
+      const log = document.getElementById('chatLog');
+      log.innerHTML = `<div class="msg-sys"><b>PLOT ${String(activePlotIdx + 1).padStart(2, '0')}: ${plot.title.toUpperCase()}</b> (${plot.date})<br/>${plot.summary}</div>`;
+
+      // Post scripted plot opening messages
+      plot.opening.forEach((turn, i) => {
+        setTimeout(() => {
+          const c = CHARACTERS.find(x => x.id === turn.char);
+          if (c) appendCharLine(c, turn.text);
+        }, i * 500);
+      });
+
+      // Update Quick Prompts for this specific plot
+      if (plot.prompts && plot.prompts.length) {
+        document.getElementById('quickPrompts').innerHTML = plot.prompts.map(p =>
+          `<span class="q-chip" onclick="sendQuick('${p.replace(/'/g, "\\'")}')">💬 ${p}</span>`
+        ).join('');
       }
     }
 
-    function selectTone(i) {
-      activeTone = i;
-      playRingtone(i);
-      launchApp('tones');
+    function nextPlot() {
+      loadPlot((activePlotIdx + 1) % PLOTS.length);
     }
 
-    function saveAway() {
-      awayMsg = document.getElementById('awayIn').value || 'online xoxo';
-      localStorage.setItem('rz_away', awayMsg);
-      goHome();
+    function appendCharLine(c, text) {
+      const log = document.getElementById('chatLog');
+      const div = document.createElement('div');
+      div.className = 'msg';
+      div.innerHTML = `<span class="ts">(${nowStamp()})</span><span class="sn" style="color:${c.color}" onclick="inspectBio('${c.id}')">${c.sn}:</span> ${text}`;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+      aimSound(660, 520);
     }
 
-    function cycleSkin() {
-      skinIdx = (skinIdx + 1) % SKINS.length;
-      document.body.className = SKINS[skinIdx];
-      beep(880, 0.08);
+    function appendMyLine(text) {
+      const log = document.getElementById('chatLog');
+      const div = document.createElement('div');
+      div.className = 'msg';
+      div.innerHTML = `<span class="ts">(${nowStamp()})</span><span class="sn" style="color:#1d4ed8">${mySn}:</span> ${text}`;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+      aimSound(880, 1174);
     }
 
-    function cycleWall() {
-      wallIdx = (wallIdx + 1) % WALLS.length;
-      document.getElementById('lcd').style.background = WALLS[wallIdx];
-      beep(980, 0.08);
+    function getNextLine(charObj, userText = '') {
+      const q = userText.toLowerCase();
+      // Keyword matching across their 50+ lines first
+      const matched = charObj.lines.filter(l =>
+        (q.includes('devil') && l.toLowerCase().includes('devil')) ||
+        (q.includes('grace') && l.toLowerCase().includes('grace')) ||
+        (q.includes('elise') && l.toLowerCase().includes('elise')) ||
+        (q.includes('anya') && l.toLowerCase().includes('anya')) ||
+        (q.includes('katie') && l.toLowerCase().includes('katie')) ||
+        (q.includes('claire') && l.toLowerCase().includes('claire')) ||
+        (q.includes('lisbeth') && l.toLowerCase().includes('lisbeth')) ||
+        (q.includes('steven') && l.toLowerCase().includes('steven')) ||
+        (q.includes('retreat') && l.toLowerCase().includes('hot tub')) ||
+        (q.includes('ball') && l.toLowerCase().includes('ball'))
+      );
+      if (matched.length > 0) {
+        return matched[Math.floor(Math.random() * matched.length)];
+      }
+      // Otherwise cycle cleanly through all 50+ lines
+      const ptr = linePointers[charObj.id] || 0;
+      const line = charObj.lines[ptr % charObj.lines.length];
+      linePointers[charObj.id] = ptr + 1;
+      return line;
     }
 
-    /* SMS App */
-    function renderSMS() {
-      screen.innerHTML = `
-        <div style="font-size:11px; font-weight:bold; margin-bottom:4px;">💬 INBOX (${texts.length})</div>
-        <div style="display:flex; gap:4px; margin-bottom:6px;">
-          <input class="lcd-input" id="smsIn" placeholder="Type T9 text..." style="margin:0;" />
-          <button class="mini-btn" onclick="sendSMS()">SEND</button>
-        </div>` +
-        texts.map(t => `<div class="list-item" style="flex-direction:column; align-items:flex-start;"><b>${t.from}:</b><span>${t.msg}</span></div>`).join('');
+    function sendQuick(txt) {
+      document.getElementById('msgInput').value = txt;
+      sendMessage();
     }
 
-    function sendSMS() {
-      const val = document.getElementById('smsIn').value.trim();
+    function sendMessage() {
+      const inp = document.getElementById('msgInput');
+      const val = inp.value.trim();
       if (!val) return;
-      texts.unshift({ from: 'ME', msg: val });
-      localStorage.setItem('rz_sms', JSON.stringify(texts));
-      document.getElementById('outerAlert').innerText = `✨ ${texts.length} TEXTS`;
-      beep(1046, 0.12);
-      renderSMS();
-    }
+      inp.value = '';
+      appendMyLine(val);
 
-    /* Voice Memos Recorder */
-    function renderMemos() {
-      screen.innerHTML = `
-        <div style="font-size:11px; font-weight:bold; margin-bottom:6px;">🎙️ VOICE MEMOS</div>
-        <button class="mini-btn" style="width:100%; margin-bottom:8px; background:${isRecMemo ? '#dc2626' : '#ff1493'};" onclick="toggleMemoRec()">
-          ${isRecMemo ? '⏹️ STOP RECORDING' : '⏺️ RECORD NEW MEMO'}
-        </button>` +
-        (memos.length ? memos.map((m, i) => `
-          <div class="list-item">
-            <span>📼 Memo #${memos.length - i}</span>
-            <audio controls src="${m}" style="height:22px; width:130px;"></audio>
-          </div>`).join('') : '<div style="font-size:10px; opacity:0.8; text-align:center;">No voice memos yet!</div>');
-    }
+      const typing = document.getElementById('typingBar');
 
-    async function toggleMemoRec() {
-      if (!isRecMemo) {
-        try {
-          const s = await navigator.mediaDevices.getUserMedia({ audio: true });
-          memoChunks = [];
-          mediaRec = new MediaRecorder(s);
-          mediaRec.ondataavailable = e => { if (e.data.size > 0) memoChunks.push(e.data); };
-          mediaRec.onstop = () => {
-            const blob = new Blob(memoChunks, { type: 'audio/webm' });
-            const reader = new FileReader();
-            reader.onloadend = () => {
-              memos.unshift(reader.result);
-              if (memos.length > 5) memos.pop();
-              try { localStorage.setItem('rz_memos', JSON.stringify(memos)); } catch (e) {}
-              renderMemos();
-            };
-            reader.readAsDataURL(blob);
-            s.getTracks().forEach(t => t.stop());
-          };
-          mediaRec.start();
-          isRecMemo = true;
-          renderMemos();
-        } catch (e) {
-          alert('Allow microphone access to record voice memos!');
-        }
+      if (activeTarget !== 'GC') {
+        const c = CHARACTERS.find(x => x.id === activeTarget);
+        typing.innerText = `${c.sn} is typing...`;
+        setTimeout(() => {
+          typing.innerText = '';
+          appendCharLine(c, getNextLine(c, val));
+        }, 850);
       } else {
-        isRecMemo = false;
-        mediaRec.stop();
+        // Group chat: 2 to 3 squad members reply based on plot & keywords
+        const plot = PLOTS[activePlotIdx];
+        const pool = CHARACTERS.filter(c => plot.cast.includes(c.id));
+        const responders = pool.sort(() => 0.5 - Math.random()).slice(0, 2);
+
+        typing.innerText = `${responders[0].sn} is typing...`;
+        setTimeout(() => {
+          appendCharLine(responders[0], getNextLine(responders[0], val));
+          if (responders[1]) {
+            typing.innerText = `${responders[1].sn} is typing...`;
+            setTimeout(() => {
+              typing.innerText = '';
+              appendCharLine(responders[1], getNextLine(responders[1], val));
+            }, 950);
+          } else {
+            typing.innerText = '';
+          }
+        }, 800);
       }
     }
 
-    goHome();
+    function triggerDrama() {
+      const plot = PLOTS[activePlotIdx];
+      const c = CHARACTERS.find(x => x.id === plot.cast[Math.floor(Math.random() * plot.cast.length)]) || CHARACTERS[0];
+      appendCharLine(c, getNextLine(c, plot.title));
+    }
+
+    window.onload = initApp;
   </script>
 </body>
 </html>
