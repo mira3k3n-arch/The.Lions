@@ -6,514 +6,536 @@
   <meta name="theme-color" content="#ff1493" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Bling Cam" />
-  <title>BLING_CAM_PRO.EXE</title>
-  <link rel="icon" type="image/png" href="icon2.png" />
-  <link rel="apple-touch-icon" href="icon2.png" />
+  <meta name="apple-mobile-web-app-title" content="Bling Razr" />
+  <title>RAZR_BLING.EXE // Y2K Flip Phone</title>
   <style>
+    :root {
+      --shell: linear-gradient(145deg, #ff7eb9, #ff1493 48%, #b80066);
+      --trim: #ffd1e8;
+      --key: linear-gradient(180deg, #ff99c8, #e60073);
+      --lcd: linear-gradient(180deg, #1b1035, #3a1c71, #d76d77);
+    }
+    body.skin-silver {
+      --shell: linear-gradient(145deg, #f3f4f6, #9ca3af 50%, #4b5563);
+      --trim: #ffffff;
+      --key: linear-gradient(180deg, #e5e7eb, #6b7280);
+    }
+    body.skin-blue {
+      --shell: linear-gradient(145deg, #7dd3fc, #0284c7 50%, #1e3a8a);
+      --trim: #e0f2fe;
+      --key: linear-gradient(180deg, #38bdf8, #0369a1);
+    }
+    body.skin-lime {
+      --shell: linear-gradient(145deg, #bef264, #65a30d 50%, #365314);
+      --trim: #ecfccb;
+      --key: linear-gradient(180deg, #a3e635, #4d7c0f);
+    }
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
-    body { margin: 0; min-height: 100dvh; background: radial-gradient(circle at 20% 15%, #ff85d0, #a855f7, #06b6d4); font-family: -apple-system, BlinkMacSystemFont, Tahoma, sans-serif; display: flex; align-items: center; justify-content: center; padding: 6px; color: #fff; }
-    .win { width: 100%; max-width: 440px; background: rgba(16, 12, 28, 0.96); border: 2.5px solid #fff; border-radius: 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.75), 0 0 25px rgba(255,20,147,0.5); overflow: hidden; display: flex; flex-direction: column; }
-    .bar { background: linear-gradient(90deg, #ff1493, #8b5cf6, #0ea5e9); padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 12px; letter-spacing: 0.8px; border-bottom: 1.5px solid rgba(255,255,255,0.4); }
-    .btn { background: rgba(255,255,255,0.2); border: 1.5px solid #fff; color: #fff; padding: 5px 10px; border-radius: 10px; font-size: 11px; font-weight: 700; cursor: pointer; backdrop-filter: blur(4px); }
-    .btn.pk { background: linear-gradient(180deg, #ff5db1, #e60073); border-radius: 20px; padding: 6px 14px; }
-    .stage { position: relative; width: 100%; aspect-ratio: 3/4; max-height: 58dvh; background: #090710; overflow: hidden; touch-action: none; }
-    canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .cam-start-btn { position: absolute; inset: 0; margin: auto; width: 190px; height: 46px; background: #ff1493; color: #fff; border: 2px solid #fff; border-radius: 24px; font-weight: bold; font-size: 13px; cursor: pointer; z-index: 25; display: none; box-shadow: 0 0 20px #ff1493; }
-    .hud { position: absolute; inset: 0; pointer-events: none; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; font-family: monospace; z-index: 9; }
-    .hud-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: bold; text-shadow: 0 1px 4px #000; }
-    .hud-bot { display: flex; justify-content: space-between; align-items: flex-end; }
-    .zoom { pointer-events: auto; background: rgba(0,0,0,0.65); padding: 4px 10px; border-radius: 16px; display: flex; align-items: center; gap: 6px; font-size: 11px; border: 1px solid rgba(255,255,255,0.35); }
-    .zoom input { width: 78px; accent-color: #ff1493; }
-    .date { color: #ffae00; font-size: 14px; font-weight: bold; text-shadow: 0 1px 3px #000; }
-    .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 30; transition: opacity 0.16s ease-out; }
-    .cap { position: absolute; left: 0; right: 0; top: 50%; background: rgba(0,0,0,0.75); color: #fff; padding: 8px; text-align: center; font-size: 19px; border: none; outline: none; z-index: 18; display: none; }
-    .stk { position: absolute; cursor: grab; z-index: 16; touch-action: none; transform-origin: center; }
-    .stk.sel { outline: 2px dashed #00f0ff; border-radius: 6px; }
-    .stk img { width: 88px; height: 88px; object-fit: contain; pointer-events: none; }
-    .tabs { display: flex; background: #19142b; border-top: 1px solid rgba(255,255,255,0.15); }
-    .tab { flex: 1; padding: 8px 2px; text-align: center; font-size: 11px; font-weight: 700; cursor: pointer; opacity: 0.7; }
-    .tab.on { opacity: 1; background: rgba(255,20,147,0.28); border-bottom: 2.5px solid #ff1493; }
-    .rib { display: flex; gap: 6px; overflow-x: auto; padding: 8px; background: #130f22; scrollbar-width: none; }
-    .rib::-webkit-scrollbar { display: none; }
-    .chip { padding: 5px 11px; border-radius: 16px; font-size: 11px; font-weight: 700; background: rgba(255,255,255,0.1); white-space: nowrap; cursor: pointer; border: 1px solid rgba(255,255,255,0.22); }
-    .chip.on { background: linear-gradient(90deg, #ff1493, #a855f7); border-color: #fff; box-shadow: 0 0 10px rgba(255,20,147,0.6); }
-    .deck { padding: 10px 12px 14px; background: #0f0c1c; display: flex; flex-direction: column; gap: 8px; }
-    .row { display: flex; align-items: center; justify-content: space-around; gap: 6px; }
-    .snap { width: 62px; height: 62px; border-radius: 50%; background: radial-gradient(circle, #ff69b4, #ff1493); border: 3.5px solid #fff; box-shadow: 0 0 18px rgba(255,20,147,0.85); cursor: pointer; font-size: 22px; }
-    .snap.rec { background: #dc2626; }
-    .ico { width: 42px; height: 42px; border-radius: 50%; background: rgba(255,255,255,0.14); border: 1.5px solid rgba(255,255,255,0.35); color: #fff; font-size: 16px; cursor: pointer; }
-    .ico.on { background: #ff1493; border-color: #fff; }
-    .edit { display: none; flex-direction: column; gap: 7px; }
-    .sub { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; }
-    .sub::-webkit-scrollbar { display: none; }
-    .dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; cursor: pointer; flex-shrink: 0; }
-    .dot.on { transform: scale(1.22); box-shadow: 0 0 8px #fff; }
-    .sbtn { font-size: 22px; background: rgba(255,255,255,0.12); padding: 2px 7px; border-radius: 8px; cursor: pointer; flex-shrink: 0; }
-    .mod { position: fixed; inset: 0; background: rgba(0,0,0,0.86); display: none; align-items: center; justify-content: center; z-index: 50; padding: 12px; }
-    .mod.open { display: flex; }
-    .box { width: 100%; max-width: 420px; max-height: 85dvh; background: #f3f0ea; color: #111; border: 2.5px solid #fff; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
-    .grid { padding: 10px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; overflow-y: auto; }
-    .card { background: #fff; padding: 4px; border: 1px solid #ccc; border-radius: 8px; text-align: center; }
-    .card img { width: 100%; display: block; border-radius: 5px; }
+    body {
+      margin: 0; min-height: 100dvh;
+      background: radial-gradient(circle at top, #ff85d0, #9d4edd, #0ea5e9);
+      font-family: -apple-system, BlinkMacSystemFont, Tahoma, sans-serif;
+      display: flex; align-items: center; justify-content: center;
+      padding: 8px; color: #fff;
+    }
+
+    .phone-wrap { width: 100%; max-width: 340px; display: flex; flex-direction: column; align-items: center; }
+
+    /* Antenna */
+    .antenna {
+      align-self: flex-end; margin-right: 36px; width: 22px; height: 26px;
+      background: var(--shell); border: 2px solid var(--trim); border-bottom: none;
+      border-radius: 10px 10px 0 0; box-shadow: 0 -2px 10px rgba(0,0,0,0.3);
+    }
+
+    /* Upper Flip Lid */
+    .lid {
+      width: 100%; background: var(--shell);
+      border: 3px solid var(--trim); border-radius: 26px 26px 14px 14px;
+      padding: 14px 14px 10px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.5), inset 0 2px 8px rgba(255,255,255,0.6);
+      transition: all 0.3s ease;
+    }
+
+    .earpiece {
+      width: 54px; height: 6px; background: #222; border-radius: 4px;
+      margin: 0 auto 10px; border: 1px solid var(--trim);
+    }
+
+    /* Main Inner LCD Screen */
+    .lcd {
+      width: 100%; height: 245px; background: var(--lcd);
+      border: 3px solid #111; border-radius: 10px;
+      box-shadow: inset 0 0 16px rgba(0,0,0,0.85), 0 0 10px rgba(255,255,255,0.35);
+      display: flex; flex-direction: column; overflow: hidden; position: relative;
+      font-family: monospace;
+    }
+
+    .lcd-top {
+      background: rgba(0,0,0,0.5); padding: 3px 7px;
+      display: flex; justify-content: space-between; font-size: 11px; font-weight: bold;
+    }
+
+    .lcd-body { flex: 1; padding: 8px; overflow-y: auto; display: flex; flex-direction: column; }
+
+    .lcd-softkeys {
+      background: rgba(0,0,0,0.65); padding: 4px 8px;
+      display: flex; justify-content: space-between; font-size: 11px; font-weight: bold; color: #ffd1e8;
+    }
+
+    /* Closed Outer Screen Mode */
+    .closed-lid {
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px 12px; gap: 12px; text-align: center;
+    }
+    .outer-lcd {
+      width: 165px; height: 95px; background: linear-gradient(180deg, #090d16, #1e293b);
+      border: 3px solid var(--trim); border-radius: 12px; padding: 8px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      font-family: monospace; box-shadow: inset 0 0 12px #00f0ff55;
+    }
+    .phone-wrap.closed .open-only { display: none !important; }
+    .phone-wrap.closed .closed-lid { display: flex; }
+
+    /* Center Flip Hinge */
+    .hinge {
+      width: 92%; height: 22px; background: linear-gradient(180deg, #fff, #9ca3af, #374151);
+      border: 2px solid #111; border-radius: 8px; margin: -2px 0; z-index: 5;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 800; color: #111; cursor: pointer;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+    }
+
+    /* Lower Keypad Base */
+    .base {
+      width: 100%; background: var(--shell);
+      border: 3px solid var(--trim); border-radius: 14px 14px 32px 32px;
+      padding: 10px 14px 16px;
+      box-shadow: 0 18px 35px rgba(0,0,0,0.6), inset 0 2px 8px rgba(255,255,255,0.5);
+    }
+
+    /* Navigation Cluster */
+    .nav-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .soft-btn {
+      width: 58px; height: 30px; background: var(--key); border: 2px solid var(--trim);
+      border-radius: 10px; color: #fff; font-size: 11px; font-weight: bold; cursor: pointer;
+    }
+    .dpad {
+      width: 74px; height: 54px; background: rgba(0,0,0,0.35); border: 2px solid var(--trim);
+      border-radius: 50%; display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center; justify-items: center;
+    }
+    .dpad button {
+      background: none; border: none; color: #fff; font-size: 12px; font-weight: bold; cursor: pointer; padding: 2px;
+    }
+    .dpad .ok {
+      background: var(--key); border: 1.5px solid #fff; border-radius: 50%; width: 26px; height: 26px; font-size: 10px;
+    }
+
+    .call-row { display: flex; justify-content: space-between; margin-bottom: 10px; gap: 10px; }
+    .call-btn { flex: 1; height: 30px; border-radius: 12px; border: 2px solid #fff; font-weight: bold; font-size: 13px; cursor: pointer; color: #fff; }
+    .call-btn.green { background: linear-gradient(180deg, #4ade80, #16a34a); }
+    .call-btn.red { background: linear-gradient(180deg, #f87171, #dc2626); }
+
+    /* T9 Number Grid */
+    .num-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .num-key {
+      height: 38px; background: var(--key); border: 2px solid var(--trim);
+      border-radius: 12px; color: #fff; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.45);
+    }
+    .num-key:active { transform: translateY(2px); box-shadow: none; }
+    .num-key b { font-size: 15px; line-height: 1; }
+    .num-key span { font-size: 8px; opacity: 0.85; letter-spacing: 1px; }
+
+    /* App UI Inside LCD */
+    .app-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px; }
+    .app-icon {
+      background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 8px; padding: 6px 2px; text-align: center; cursor: pointer; font-size: 10px;
+    }
+    .app-icon.sel, .app-icon:active { background: #ff1493; border-color: #fff; }
+    .app-icon div { font-size: 20px; margin-bottom: 2px; }
+    .list-item {
+      background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.25);
+      padding: 6px 8px; border-radius: 6px; margin-bottom: 5px; font-size: 11px;
+      display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+    }
+    .lcd-input {
+      width: 100%; background: rgba(0,0,0,0.6); border: 1px solid #fff; color: #fff;
+      padding: 5px; border-radius: 5px; font-family: monospace; font-size: 11px; margin-bottom: 6px;
+    }
+    .mini-btn {
+      background: #ff1493; border: 1px solid #fff; color: #fff; padding: 4px 8px;
+      border-radius: 6px; font-size: 10px; font-weight: bold; cursor: pointer;
+    }
   </style>
 </head>
 <body>
-  <div class="win">
-    <div class="bar">
-      <span>📸 BLING_CAM_PRO</span>
-      <div style="display:flex; gap:6px;">
-        <button class="btn" onclick="openRoll()">🖼️ Roll (<span id="cnt">0</span>)</button>
-        <button class="btn" onclick="document.getElementById('upBg').click()">📂 Upload</button>
-        <input type="file" id="upBg" accept="image/*" hidden onchange="loadUp(event)" />
-      </div>
-    </div>
-    <div class="stage" id="stage" onclick="unlockCam()">
-      <button class="cam-start-btn" id="startBtn" onclick="startCam()">📸 Tap to Start Camera</button>
-      <div class="flash" id="fls"></div>
-      <video id="vid" autoplay playsinline muted style="position:absolute;width:1px;height:1px;opacity:0;"></video>
-      <canvas id="liveC"></canvas>
-      <canvas id="picC" hidden></canvas>
-      <div class="hud">
-        <div class="hud-top"><span id="stat" style="color:#ff4da6;">● CYBERSHOT HQ</span><span id="mlbl">PHOTO</span></div>
-        <div class="hud-bot">
-          <div class="zoom" id="zbox" onclick="event.stopPropagation()">🔍<input type="range" min="1" max="3" step="0.1" value="1" oninput="setZ(this.value)" /><span id="zval">1.0x</span></div>
-          <div class="date" id="dt">'03 12 15</div>
+  <div class="phone-wrap" id="phone">
+    <div class="antenna"></div>
+
+    <!-- Top Flip Lid -->
+    <div class="lid">
+      <div class="earpiece"></div>
+
+      <!-- Inner Screen (Visible When Open) -->
+      <div class="lcd open-only" id="lcd">
+        <div class="lcd-top">
+          <span>📶 CINGULAR</span>
+          <span id="clockTop">12:00 PM</span>
+          <span>🔋100%</span>
+        </div>
+        <div class="lcd-body" id="screen"></div>
+        <div class="lcd-softkeys">
+          <span id="skLeft">MENU</span>
+          <span id="skMid">SELECT</span>
+          <span id="skRight">BACK</span>
         </div>
       </div>
-      <input type="text" class="cap" id="cap" placeholder="Type caption..." onclick="event.stopPropagation()" />
-    </div>
-    <div class="tabs">
-      <div class="tab on" onclick="stab('l',this)">✨ Y2K Overlays</div>
-      <div class="tab" onclick="stab('f',this)">🎞️ Film & Cam</div>
-      <div class="tab" onclick="stab('g',this)">💡 Studio Lights</div>
-    </div>
-    <div class="rib" id="tab_l"></div>
-    <div class="rib" id="tab_f" style="display:none;"></div>
-    <div class="rib" id="tab_g" style="display:none;"></div>
-    <div class="deck">
-      <div class="row" id="liveCtl">
-        <button class="ico on" id="fbtn" onclick="togFls()">⚡</button>
-        <button class="ico" id="mbtn" onclick="cycMode()">🎞️</button>
-        <button class="snap" id="sbtn" onclick="shoot()">📸</button>
-        <button class="ico" onclick="flip()">🔄</button>
-        <button class="ico" onclick="togCap()">💬</button>
-      </div>
-      <div class="edit" id="editCtl">
-        <div class="sub" id="fontBar"></div>
-        <div class="sub" id="penBar"></div>
-        <div class="sub" id="stkBar"></div>
-        <div class="row">
-          <button class="btn" onclick="retake()">↩️ Retake</button>
-          <button class="btn" onclick="togCap()">💬 Text</button>
-          <button class="btn pk" onclick="saveSnap()">💾 Save / Share</button>
+
+      <!-- Outer Screen (Visible When Closed) -->
+      <div class="closed-lid">
+        <div class="outer-lcd">
+          <div style="display:flex; justify-content:space-between; font-size:10px; color:#38bdf8;">
+            <span>📶 5BARS</span><span>🔋FULL</span>
+          </div>
+          <div style="font-size:20px; font-weight:bold; color:#ff69b4;" id="clockOuter">12:00</div>
+          <div style="font-size:10px; color:#fff;" id="outerAlert">✨ 1 NEW TEXT</div>
         </div>
+        <button class="mini-btn" onclick="toggleFlip()">🔼 FLIP OPEN</button>
       </div>
     </div>
-  </div>
-  <div class="mod" id="saveMod">
-    <div class="box">
-      <div class="bar" style="color:#fff;"><span>💾 Save to Camera Roll</span><button class="btn" onclick="document.getElementById('saveMod').classList.remove('open')">✖</button></div>
-      <div style="padding:12px; text-align:center; display:flex; flex-direction:column; gap:8px;">
-        <p style="margin:0; font-size:12px; font-weight:bold;">📱 Tap Share/Save OR press & hold image below to save!</p>
-        <img id="pImg" style="max-height:46dvh; object-fit:contain; border-radius:8px; border:1px solid #ccc;" hidden />
-        <video id="pVid" controls playsinline loop style="max-height:46dvh; border-radius:8px;" hidden></video>
-        <div style="display:flex; gap:8px; justify-content:center;">
-          <button class="btn pk" onclick="shareIt()">📲 Share / Save to Photos</button>
-          <a id="dlA" class="btn" style="text-decoration:none; background:#111;">⬇️ Download</a>
+
+    <!-- Center Hinge -->
+    <div class="hinge" onclick="toggleFlip()">▼ TAP HINGE TO FLIP ▼</div>
+
+    <!-- Lower Keypad Base -->
+    <div class="base open-only">
+      <div class="nav-row">
+        <button class="soft-btn" onclick="leftSoft()">MENU</button>
+        <div class="dpad">
+          <div></div><button onclick="nav(-1)">▲</button><div></div>
+          <button onclick="nav(-1)">◀</button><button class="ok" onclick="okSoft()">OK</button><button onclick="nav(1)">▶</button>
+          <div></div><button onclick="nav(1)">▼</button><div></div>
         </div>
+        <button class="soft-btn" onclick="rightSoft()">BACK</button>
       </div>
+
+      <div class="call-row">
+        <button class="call-btn green" onclick="makeCall()">📞 CALL</button>
+        <button class="call-btn red" onclick="goHome()">📵 END</button>
+      </div>
+
+      <div class="num-grid" id="numGrid"></div>
     </div>
   </div>
-  <div class="mod" id="rollMod">
-    <div class="box">
-      <div class="bar" style="color:#fff;"><span>🖼️ Camera Roll</span><button class="btn" onclick="document.getElementById('rollMod').classList.remove('open')">✖</button></div>
-      <div class="grid" id="rGrid"></div>
-    </div>
-  </div>
+
   <script>
-    const vid = document.getElementById('vid'), liveC = document.getElementById('liveC'), picC = document.getElementById('picC');
-    const lctx = liveC.getContext('2d'), ctx = picC.getContext('2d'), stage = document.getElementById('stage');
-    const fls = document.getElementById('fls'), cap = document.getElementById('cap'), dt = document.getElementById('dt');
-    let strm = null, trk = null, face = 'user', zm = 1, lens = 'chrome', flt = 'digicam', lgt = 'flash';
-    let flsOn = true, mode = 'photo', rec = false, mRec = null, chunks = [], draw = false, isDrw = false;
-    let pen = '#ff1493', fnt = 'Georgia, serif', sel = null, blobOut = null, fName = 'BLING.png';
+    const screen = document.getElementById('screen');
+    let curView = 'home', dialStr = '', menuIdx = 0, activeTone = 0, skinIdx = 0, wallIdx = 0;
+    let awayMsg = localStorage.getItem('rz_away') || 'brb shopping at the mall xoxo';
+    let texts = JSON.parse(localStorage.getItem('rz_sms') || '[{"from":"BESTIE","msg":"omg did u get the new pink razr?!"},{"from":"CRUSH <3","msg":"call me after school ;)"}]');
+    let memos = JSON.parse(localStorage.getItem('rz_memos') || '[]');
+    let mediaRec = null, memoChunks = [], isRecMemo = false, audioCtx = null;
 
-    const d = new Date();
-    dt.innerText = "'03 " + String(d.getMonth() + 1).padStart(2, '0') + " " + String(d.getDate()).padStart(2, '0');
-
-    const OVERLAYS = [
-      ['chrome','✦ Chrome Starburst'],
-      ['angel','☁️ Angel Soft-Vignette'],
-      ['osd','📹 2004 Camcorder'],
-      ['mag','📰 Y2K Editorial Cover'],
-      ['prism','🌈 Prism Sun Flare'],
-      ['bokeh','🫧 Dreamy Bokeh'],
-      ['film','🎞️ Kodak Frame'],
-      ['hearts','🩷 Pink Aura Border'],
-      ['none','🚫 Clean Lens']
+    const SKINS = ['', 'skin-silver', 'skin-blue', 'skin-lime'];
+    const WALLS = [
+      'linear-gradient(180deg, #1b1035, #3a1c71, #d76d77)',
+      'linear-gradient(180deg, #ff007f, #7928ca, #0070f3)',
+      'linear-gradient(180deg, #0f172a, #0284c7, #38bdf8)',
+      'linear-gradient(180deg, #14532d, #16a34a, #bef264)'
     ];
-    const FILTERS = [
-      ['digicam','✨ 2003 Digicam'],['sony','📸 Sony CyberShot'],['barbie','💖 Cyber Pink'],
-      ['angel','☁️ Angel Glow'],['peach','🍑 Sunlit Peach'],['iceblue','🧊 Cool 2000s'],
-      ['lilac','🔮 Lilac Haze'],['sunset','🌅 Golden Sunset'],['disposable','🎞️ Disposable 35mm'],
-      ['vhs','📼 VHS Tape'],['cherry','🍒 Cherry Gloss'],['gold','🏆 Champagne Gold'],
-      ['dreamy','🫧 Soft Focus'],['nokia','📱 Nokia Blue'],['matrix','📟 Cyber Green'],
-      ['bw','⚡ Paparazzi Flash'],['noir','🖤 High-Contrast B&W'],['none','🚫 Natural']
+
+    const RINGTONES = [
+      { name: 'Hello Moto 2004', notes: [523,659,784,1046,784,659,784,1046] },
+      { name: 'Classic Nokia', notes: [659,587,370,415,554,494,294,330,494,440,277,330,440] },
+      { name: 'Cyber Pop', notes: [440,554,659,880,659,880,987,1174] },
+      { name: 'Angel Chimes', notes: [784,987,1174,1567,1318,1174,987,784] },
+      { name: 'Euroclub Synth', notes: [330,330,440,330,494,330,523,494] },
+      { name: 'Bling Alert', notes: [880,1174,880,1318,880,1567] }
     ];
-    const LIGHTS = [
-      ['flash','⚡ Heavy Digicam Flash'],
-      ['ring','⭕ Studio Ring Light'],
-      ['cyber','🩷 Neon Pink/Cyan Gel'],
-      ['sunset','🌅 Sunset Amber Gel'],
-      ['prism','🌈 Holographic Prism'],
-      ['spot','🔦 Paparazzi Spotlight'],
-      ['club','🪩 Y2K Club Strobe'],
-      ['none','🌑 Off']
+
+    const APPS = [
+      { id: 'tones', icon: '🎵', name: 'Ringtones' },
+      { id: 'memos', icon: '🎙️', name: 'Voice Memo' },
+      { id: 'sms', icon: '💬', name: 'SMS Texts' },
+      { id: 'aim', icon: '🏃‍♂️', name: 'AIM Away' },
+      { id: '8ball', icon: '🎱', name: '8-Ball' },
+      { id: 'theme', icon: '🎨', name: 'Skins' }
     ];
-    const FONTS = [
-      ['Georgia, serif','Editorial'],['Impact, sans-serif','Y2K Bold'],['Courier New, monospace','Camcorder'],
-      ['Trebuchet MS, sans-serif','Clean'],['Comic Sans MS, cursive','Playful'],['Verdana, sans-serif','Minimal']
+
+    // Build Keypad
+    const KEYS = [
+      ['1','.,!'],['2','ABC'],['3','DEF'],
+      ['4','GHI'],['5','JKL'],['6','MNO'],
+      ['7','PQRS'],['8','TUV'],['9','WXYZ'],
+      ['*','TONE'],['0','+'],['#','SKIN']
     ];
-    const PENS = ['#ff1493','#00f0ff','#ffffff','#ffe600','#39ff14','#bf00ff','#ff6b00','#111111'];
-    const EMOJIS = ['✦','🦋','💋','🍒','💖','✨','👑','💿','🫧','🪽'];
+    const DTMF = { '1':697,'2':730,'3':770,'4':810,'5':852,'6':890,'7':941,'8':980,'9':1020,'*':620,'0':660,'#':1100 };
 
-    const tabL = document.getElementById('tab_l'), tabF = document.getElementById('tab_f'), tabG = document.getElementById('tab_g');
-    OVERLAYS.forEach(([k,v],i) => tabL.innerHTML += `<span class="chip ${i===0?'on':''}" onclick="pick('l','${k}',this)">${v}</span>`);
-    FILTERS.forEach(([k,v],i) => tabF.innerHTML += `<span class="chip ${i===0?'on':''}" onclick="pick('f','${k}',this)">${v}</span>`);
-    LIGHTS.forEach(([k,v],i) => tabG.innerHTML += `<span class="chip ${i===0?'on':''}" onclick="pick('g','${k}',this)">${v}</span>`);
+    document.getElementById('numGrid').innerHTML = KEYS.map(([n, sub]) =>
+      `<button class="num-key" onclick="pressKey('${n}')"><b>${n}</b><span>${sub}</span></button>`
+    ).join('');
 
-    document.getElementById('fontBar').innerHTML = `<button class="btn" onclick="rsz(-0.2)">➖</button><button class="btn" onclick="rsz(0.2)">➕</button>` + FONTS.map(([f,n],i)=>`<span class="chip ${i===0?'on':''}" onclick="setFnt('${f}',this)">${n}</span>`).join('');
-    document.getElementById('penBar').innerHTML = PENS.map((c,i)=>`<div class="dot ${i===0?'on':''}" style="background:${c}" onclick="setPen('${c}',this)"></div>`).join('') + `<button class="btn" id="dbtn" onclick="togDrw()">✏️ Draw</button>`;
-    document.getElementById('stkBar').innerHTML = `<button class="btn pk" onclick="document.getElementById('upStk').click()">+ Sticker</button><input type="file" id="upStk" accept="image/*" hidden onchange="addImgStk(event)" />` + EMOJIS.map(e=>`<span class="sbtn" onclick="addEmo('${e}')">${e}</span>`).join('');
-
-    function stab(t, el) {
-      document.querySelectorAll('.tab').forEach(x => x.classList.remove('on')); el.classList.add('on');
-      tabL.style.display = t === 'l' ? 'flex' : 'none';
-      tabF.style.display = t === 'f' ? 'flex' : 'none';
-      tabG.style.display = t === 'g' ? 'flex' : 'none';
-    }
-    function pick(t, k, el) {
-      el.parentElement.querySelectorAll('.chip').forEach(x => x.classList.remove('on')); el.classList.add('on');
-      if (t === 'l') lens = k; else if (t === 'f') flt = k; else lgt = k;
-    }
-
-    async function startCam() {
-      document.getElementById('startBtn').style.display = 'none';
-      if (strm) strm.getTracks().forEach(t => t.stop());
+    function beep(freq, dur = 0.14, type = 'triangle') {
       try {
-        strm = await navigator.mediaDevices.getUserMedia({ video: { facingMode: face, width: { ideal: 1280 }, height: { ideal: 1706 } }, audio: false });
-        vid.srcObject = strm;
-        trk = strm.getVideoTracks()[0];
-        vid.onloadedmetadata = () => { vid.play().catch(()=>{}); loop(); };
-      } catch (e) {
-        document.getElementById('startBtn').style.display = 'block';
-      }
-    }
-    function unlockCam() { if (vid.paused && strm) vid.play().catch(()=>{}); }
-    function flip() { face = face === 'user' ? 'environment' : 'user'; startCam(); }
-    function setZ(v) { zm = parseFloat(v); document.getElementById('zval').innerText = zm.toFixed(1) + 'x'; }
-
-    async function togFls() {
-      flsOn = !flsOn; document.getElementById('fbtn').classList.toggle('on', flsOn);
-      if (trk && trk.getCapabilities && trk.getCapabilities().torch) {
-        try { await trk.applyConstraints({ advanced: [{ torch: flsOn }] }); } catch (e) {}
-      }
-    }
-    function burst() {
-      if (!flsOn) return;
-      fls.style.opacity = '1';
-      setTimeout(() => { fls.style.opacity = '0'; }, 240);
-    }
-    function cycMode() {
-      const mbtn = document.getElementById('mbtn'), mlbl = document.getElementById('mlbl'), sbtn = document.getElementById('sbtn');
-      if (mode==='photo') { mode='strip'; mbtn.innerText='🎥'; mlbl.innerText='4-STRIP'; sbtn.innerText='🎞️'; }
-      else if (mode==='strip') { mode='video'; mbtn.innerText='📸'; mlbl.innerText='VIDEO'; sbtn.innerText='⏺️'; }
-      else { mode='photo'; mbtn.innerText='🎞️'; mlbl.innerText='PHOTO'; sbtn.innerText='📸'; }
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = type; o.frequency.value = freq;
+        g.gain.setValueAtTime(0.14, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(); o.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
     }
 
-    function drawStar4(c, x, y, r) {
-      c.save(); c.translate(x, y);
-      const g = c.createRadialGradient(0, 0, 1, 0, 0, r);
-      g.addColorStop(0, 'rgba(255,255,255,1)');
-      g.addColorStop(0.3, 'rgba(255,220,255,0.85)');
-      g.addColorStop(1, 'rgba(255,255,255,0)');
-      c.fillStyle = g;
-      c.beginPath();
-      for (let i = 0; i < 8; i++) {
-        const rad = i % 2 === 0 ? r : r * 0.14;
-        const a = (i * Math.PI) / 4;
-        c.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
-      }
-      c.closePath(); c.fill(); c.restore();
+    function playRingtone(idx) {
+      const seq = RINGTONES[idx].notes;
+      seq.forEach((f, i) => setTimeout(() => beep(f, 0.16, 'square'), i * 160));
     }
 
-    function drawEffects(c, w, h) {
-      // 1. Film & Digicam Color Grades
-      const fMap = {
-        digicam: ['overlay', 'rgba(255,235,190,0.42)'],
-        sony: ['soft-light', 'rgba(0,210,255,0.48)'],
-        barbie: ['screen', 'rgba(255,40,160,0.34)'],
-        angel: ['screen', 'rgba(220,238,255,0.45)'],
-        peach: ['overlay', 'rgba(255,145,95,0.48)'],
-        iceblue: ['color', 'rgba(70,180,255,0.45)'],
-        lilac: ['screen', 'rgba(180,100,255,0.38)'],
-        sunset: ['overlay', 'rgba(255,95,30,0.52)'],
-        disposable: ['multiply', 'rgba(242,228,190,0.82)'],
-        cherry: ['overlay', 'rgba(245,15,65,0.45)'],
-        gold: ['overlay', 'rgba(255,195,40,0.5)'],
-        dreamy: ['screen', 'rgba(255,215,240,0.42)'],
-        nokia: ['color', 'rgba(0,115,255,0.75)'],
-        matrix: ['color', 'rgba(0,220,45,0.75)'],
-        bw: ['saturation', '#000'],
-        noir: ['saturation', '#000']
-      };
-      if (fMap[flt]) {
-        c.save(); c.globalCompositeOperation = fMap[flt][0]; c.fillStyle = fMap[flt][1]; c.fillRect(0,0,w,h); c.restore();
-      }
-      if (flt === 'noir' || flt === 'digicam' || flt === 'disposable') {
-        c.save(); c.globalCompositeOperation = 'overlay'; c.fillStyle = 'rgba(255,255,255,0.22)'; c.fillRect(0,0,w,h); c.restore();
-      }
-      if (flt === 'vhs') {
-        c.save(); c.globalCompositeOperation = 'overlay'; c.fillStyle = 'rgba(255,0,128,0.35)'; c.fillRect(0,0,w,h);
-        c.globalCompositeOperation = 'source-over'; c.fillStyle = 'rgba(0,0,0,0.28)';
-        for (let y = 0; y < h; y += 5) c.fillRect(0, y, w, 2);
-        c.restore();
-      }
+    function updateClocks() {
+      const d = new Date();
+      let h = d.getHours(), m = String(d.getMinutes()).padStart(2, '0');
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      document.getElementById('clockTop').innerText = `${h}:${m} ${ampm}`;
+      document.getElementById('clockOuter').innerText = `${h}:${m}`;
+    }
+    setInterval(updateClocks, 1000);
+    updateClocks();
 
-      // 2. High-Intensity Studio & Digicam Lighting
-      if (lgt !== 'none') {
-        c.save();
-        if (lgt === 'flash') {
-          c.globalCompositeOperation = 'hard-light';
-          const g = c.createRadialGradient(w*0.5, h*0.42, w*0.05, w*0.5, h*0.5, w*0.85);
-          g.addColorStop(0, 'rgba(255,255,255,0.72)');
-          g.addColorStop(0.55, 'rgba(255,250,240,0.15)');
-          g.addColorStop(1, 'rgba(0,0,0,0.65)');
-          c.fillStyle = g; c.fillRect(0,0,w,h);
-        } else if (lgt === 'ring') {
-          c.globalCompositeOperation = 'screen';
-          const g = c.createRadialGradient(w*0.5, h*0.45, w*0.26, w*0.5, h*0.45, w*0.42);
-          g.addColorStop(0, 'rgba(255,255,255,0)');
-          g.addColorStop(0.5, 'rgba(255,255,255,0.68)');
-          g.addColorStop(1, 'rgba(255,255,255,0)');
-          c.fillStyle = g; c.fillRect(0,0,w,h);
-        } else if (lgt === 'cyber') {
-          c.globalCompositeOperation = 'hard-light';
-          const g = c.createLinearGradient(0, 0, w, h);
-          g.addColorStop(0, 'rgba(255,0,140,0.58)');
-          g.addColorStop(0.5, 'rgba(120,0,255,0.2)');
-          g.addColorStop(1, 'rgba(0,240,255,0.58)');
-          c.fillStyle = g; c.fillRect(0,0,w,h);
-        } else if (lgt === 'sunset') {
-          c.globalCompositeOperation = 'hard-light';
-          const g = c.createLinearGradient(0, 0, 0, h);
-          g.addColorStop(0, 'rgba(255,140,0,0.62)');
-          g.addColorStop(0.6, 'rgba(255,40,110,0.35)');
-          g.addColorStop(1, 'rgba(40,0,80,0.45)');
-          c.fillStyle = g; c.fillRect(0,0,w,h);
-        } else if (lgt === 'prism') {
-          c.globalCompositeOperation = 'screen';
-          const g = c.createLinearGradient(0, 0, w, h);
-          g.addColorStop(0.1, 'rgba(255,0,128,0.48)');
-          g.addColorStop(0.4, 'rgba(255,230,0,0.42)');
-          g.addColorStop(0.7, 'rgba(0,255,200,0.48)');
-          g.addColorStop(0.95, 'rgba(140,0,255,0.48)');
-          c.fillStyle = g; c.fillRect(0,0,w,h);
-        } else if (lgt === 'spot') {
-          c.globalCompositeOperation = 'multiply';
-          const g = c.createRadialGradient(w*0.5, h*0.42, w*0.18, w*0.5, h*0.48, w*0.72);
-          g.addColorStop(0, 'rgba(255,255,255,1)');
-          g.addColorStop(1, 'rgba(15,10,25,0.88)');
-          c.fillStyle = g; c.fillRect(0,0,w,h);
-        } else if (lgt === 'club') {
-          c.globalCompositeOperation = 'hard-light';
-          const hue = (Date.now() / 6) % 360;
-          c.fillStyle = `hsla(${hue}, 100%, 55%, 0.45)`;
-          c.fillRect(0,0,w,h);
-        }
-        c.restore();
-      }
-
-      // 3. Pinterest-Editorial Y2K Overlays
-      if (lens === 'none') return;
-      c.save();
-      if (lens === 'chrome') {
-        const t = Date.now() / 400;
-        drawStar4(c, w*0.2, h*0.22, w*0.09 + Math.sin(t)*6);
-        drawStar4(c, w*0.82, h*0.28, w*0.11 + Math.cos(t)*6);
-        drawStar4(c, w*0.16, h*0.72, w*0.07);
-        drawStar4(c, w*0.84, h*0.68, w*0.08 + Math.sin(t+1)*5);
-      } else if (lens === 'angel') {
-        const g = c.createRadialGradient(w*0.5, h*0.5, w*0.32, w*0.5, h*0.5, w*0.75);
-        g.addColorStop(0, 'rgba(255,255,255,0)');
-        g.addColorStop(1, 'rgba(255,245,255,0.88)');
-        c.fillStyle = g; c.fillRect(0,0,w,h);
-        drawStar4(c, w*0.5, h*0.12, w*0.08);
-      } else if (lens === 'osd') {
-        c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = 3;
-        const m = w*0.06, L = w*0.08;
-        c.beginPath();
-        c.moveTo(m, m+L); c.lineTo(m, m); c.lineTo(m+L, m);
-        c.moveTo(w-m-L, m); c.lineTo(w-m, m); c.lineTo(w-m, m+L);
-        c.moveTo(m, h-m-L); c.lineTo(m, h-m); c.lineTo(m+L, h-m);
-        c.moveTo(w-m-L, h-m); c.lineTo(w-m, h-m); c.lineTo(w-m, h-m-L);
-        c.stroke();
-        c.fillStyle = '#fff'; c.font = `bold ${Math.round(w*0.036)}px monospace`;
-        c.fillText('SP  0:02:04', m+10, m+28);
-        c.fillText('BAT [■■■]', w-m-115, m+28);
-      } else if (lens === 'mag') {
-        c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = w*0.025; c.strokeRect(0,0,w,h);
-        c.fillStyle = 'rgba(255,255,255,0.92)';
-        c.font = `italic 900 ${Math.round(w*0.14)}px Georgia, serif`;
-        c.textAlign = 'center';
-        c.fillText('BLING', w*0.5, h*0.14);
-        c.font = `bold ${Math.round(w*0.032)}px sans-serif`;
-        c.fillText('THE Y2K ARCHIVE  •  ISSUE NO. 03', w*0.5, h*0.18);
-      } else if (lens === 'prism') {
-        const g = c.createRadialGradient(w*0.85, h*0.15, 5, w*0.5, h*0.45, w*0.85);
-        g.addColorStop(0, 'rgba(255,255,255,0.85)');
-        g.addColorStop(0.25, 'rgba(255,100,200,0.45)');
-        g.addColorStop(0.55, 'rgba(0,240,255,0.35)');
-        g.addColorStop(1, 'rgba(255,255,255,0)');
-        c.globalCompositeOperation = 'screen';
-        c.fillStyle = g; c.fillRect(0,0,w,h);
-      } else if (lens === 'bokeh') {
-        c.globalCompositeOperation = 'screen';
-        const pts = [[0.15,0.2,0.08],[0.85,0.18,0.1],[0.12,0.78,0.09],[0.88,0.75,0.07],[0.25,0.5,0.05],[0.78,0.48,0.06]];
-        pts.forEach(([px,py,pr]) => {
-          const g = c.createRadialGradient(w*px, h*py, 1, w*px, h*py, w*pr);
-          g.addColorStop(0, 'rgba(255,220,245,0.65)');
-          g.addColorStop(1, 'rgba(255,150,220,0)');
-          c.fillStyle = g; c.beginPath(); c.arc(w*px, h*py, w*pr, 0, Math.PI*2); c.fill();
-        });
-      } else if (lens === 'film') {
-        c.fillStyle = '#0a0a0a';
-        const bw = w*0.065;
-        c.fillRect(0,0,bw,h); c.fillRect(w-bw,0,bw,h);
-        c.fillStyle = '#f5f5f5';
-        for (let y = 18; y < h; y += 36) {
-          c.fillRect(bw*0.25, y, bw*0.5, 18);
-          c.fillRect(w-bw*0.75, y, bw*0.5, 18);
-        }
-      } else if (lens === 'hearts') {
-        const g = c.createRadialGradient(w*0.5, h*0.5, w*0.34, w*0.5, h*0.5, w*0.75);
-        g.addColorStop(0, 'rgba(255,20,147,0)');
-        g.addColorStop(1, 'rgba(255,20,147,0.72)');
-        c.fillStyle = g; c.fillRect(0,0,w,h);
-      }
-      c.restore();
+    function toggleFlip() {
+      const p = document.getElementById('phone');
+      p.classList.toggle('closed');
+      beep(p.classList.contains('closed') ? 220 : 520, 0.12);
     }
 
-    function loop() {
-      if (vid.readyState >= 2 && vid.videoWidth > 0) {
-        const vw = vid.videoWidth, vh = vid.videoHeight;
-        if (liveC.width !== vw || liveC.height !== vh) { liveC.width = vw; liveC.height = vh; }
-        lctx.save();
-        const sw = vw/zm, sh = vh/zm;
-        if (face === 'user') { lctx.translate(vw,0); lctx.scale(-1,1); }
-        lctx.drawImage(vid, (vw-sw)/2, (vh-sh)/2, sw, sh, 0, 0, vw, vh);
-        lctx.restore();
-        drawEffects(lctx, vw, vh);
+    function pressKey(k) {
+      beep(DTMF[k] || 750, 0.1);
+      if (k === '#') { cycleSkin(); return; }
+      if (k === '*' && curView === 'home') { playRingtone(activeTone); return; }
+      if (curView === 'home' || curView === 'dial') {
+        dialStr += k;
+        renderDial();
       }
-      requestAnimationFrame(loop);
     }
 
-    async function shoot() {
-      if (!liveC.width) return;
-      const sbtn = document.getElementById('sbtn'), stat = document.getElementById('stat');
-      if (mode==='photo') { burst(); picC.width=liveC.width; picC.height=liveC.height; ctx.drawImage(liveC,0,0); toEdit(); }
-      else if (mode==='strip') {
-        const w=liveC.width, h=liveC.height; picC.width=w; picC.height=h*2;
-        ctx.fillStyle='#ff1493'; ctx.fillRect(0,0,w,h*2);
-        const pts=[[0,0],[w/2,0],[0,h],[w/2,h]];
-        for (let i=0; i<4; i++) { burst(); ctx.drawImage(liveC,pts[i][0]+8,pts[i][1]+8,w/2-16,h-16); if(i<3) await new Promise(r=>setTimeout(r,550)); }
-        toEdit();
+    function makeCall() {
+      if (!dialStr) { playRingtone(activeTone); return; }
+      curView = 'calling';
+      setSoft('RING', 'CALLING', 'END');
+      playRingtone(activeTone);
+      screen.innerHTML = `
+        <div style="text-align:center; margin:auto;">
+          <div style="font-size:34px; margin-bottom:6px;">📞</div>
+          <div style="font-size:12px; color:#38bdf8;">DIALING...</div>
+          <div style="font-size:18px; font-weight:bold; margin:6px 0;">${dialStr}</div>
+          <div style="font-size:10px; opacity:0.8;">♪ ${RINGTONES[activeTone].name}</div>
+        </div>`;
+    }
+
+    function goHome() {
+      curView = 'home'; dialStr = '';
+      setSoft('MENU', 'APPS', 'RING');
+      screen.innerHTML = `
+        <div style="text-align:center; margin:auto;">
+          <div style="font-size:11px; color:#ffd1e8; letter-spacing:1px;">★ BLING WIRELESS ★</div>
+          <div style="font-size:26px; font-weight:bold; margin:6px 0; text-shadow:0 0 8px #ff1493;">${document.getElementById('clockTop').innerText}</div>
+          <div style="background:rgba(0,0,0,0.45); border:1px solid #fff5; border-radius:6px; padding:5px; font-size:10px; font-style:italic;">
+            💬 "${awayMsg}"
+          </div>
+          <div style="font-size:10px; margin-top:8px; opacity:0.85;">Press OK for Apps • * for Ringtone</div>
+        </div>`;
+    }
+
+    function renderDial() {
+      curView = 'dial';
+      setSoft('CALL', 'CALL', 'CLEAR');
+      screen.innerHTML = `
+        <div style="margin:auto; text-align:center; width:100%;">
+          <div style="font-size:11px; color:#38bdf8;">ENTER NUMBER:</div>
+          <div style="font-size:20px; font-weight:bold; background:rgba(0,0,0,0.5); padding:8px; border-radius:6px; margin-top:6px; word-break:break-all;">${dialStr}</div>
+        </div>`;
+    }
+
+    function openMenu() {
+      curView = 'menu';
+      setSoft('HOME', 'OPEN', 'BACK');
+      screen.innerHTML = `
+        <div style="font-size:11px; font-weight:bold; text-align:center; border-bottom:1px solid #fff3; padding-bottom:3px;">★ Y2K APP MENU ★</div>
+        <div class="app-grid">
+          ${APPS.map((a, i) => `<div class="app-icon ${i === menuIdx ? 'sel' : ''}" onclick="launchApp('${a.id}')"><div>${a.icon}</div>${a.name}</div>`).join('')}
+        </div>`;
+    }
+
+    function nav(dir) {
+      beep(600, 0.06);
+      if (curView === 'menu') {
+        menuIdx = (menuIdx + dir + APPS.length) % APPS.length;
+        openMenu();
+      }
+    }
+
+    function leftSoft() {
+      if (curView === 'dial') makeCall();
+      else openMenu();
+    }
+
+    function okSoft() {
+      if (curView === 'home') openMenu();
+      else if (curView === 'menu') launchApp(APPS[menuIdx].id);
+      else if (curView === 'dial') makeCall();
+    }
+
+    function rightSoft() {
+      if (curView === 'dial') {
+        dialStr = dialStr.slice(0, -1);
+        dialStr ? renderDial() : goHome();
+      } else if (curView === 'home') {
+        playRingtone(activeTone);
+      } else if (curView === 'menu') {
+        goHome();
       } else {
-        if (!rec) {
-          rec=true; sbtn.classList.add('rec'); sbtn.innerText='⏹️'; stat.innerText='● REC';
-          const cs = liveC.captureStream(30);
-          chunks=[]; const mime = MediaRecorder.isTypeSupported('video/mp4') ? 'video/mp4' : 'video/webm';
-          mRec = new MediaRecorder(cs, { mimeType: mime });
-          mRec.ondataavailable = e => { if (e.data.size>0) chunks.push(e.data); };
-          mRec.onstop = () => {
-            blobOut = new Blob(chunks, { type: mime }); fName = 'BLING_' + Date.now() + (mime.includes('mp4')?'.mp4':'.webm');
-            const u = URL.createObjectURL(blobOut);
-            document.getElementById('pImg').hidden=true;
-            const pv = document.getElementById('pVid'); pv.hidden=false; pv.src=u;
-            const dl = document.getElementById('dlA'); dl.href=u; dl.download=fName;
-            document.getElementById('saveMod').classList.add('open');
+        openMenu();
+      }
+    }
+
+    function setSoft(l, m, r) {
+      document.getElementById('skLeft').innerText = l;
+      document.getElementById('skMid').innerText = m;
+      document.getElementById('skRight').innerText = r;
+    }
+
+    function launchApp(id) {
+      curView = id;
+      setSoft('MENU', 'OK', 'BACK');
+      if (id === 'tones') {
+        screen.innerHTML = `<div style="font-size:11px; font-weight:bold; margin-bottom:4px;">🎵 POLYPHONIC RINGTONES</div>` +
+          RINGTONES.map((t, i) => `
+            <div class="list-item" onclick="selectTone(${i})">
+              <span>${i === activeTone ? '💖' : '🎶'} ${t.name}</span>
+              <button class="mini-btn">▶ PLAY</button>
+            </div>`).join('');
+      } else if (id === 'memos') {
+        renderMemos();
+      } else if (id === 'sms') {
+        renderSMS();
+      } else if (id === 'aim') {
+        screen.innerHTML = `
+          <div style="font-size:11px; font-weight:bold; margin-bottom:6px;">🏃‍♂️ AIM AWAY MESSAGE</div>
+          <input class="lcd-input" id="awayIn" value="${awayMsg}" />
+          <button class="mini-btn" onclick="saveAway()">💾 SET STATUS</button>`;
+      } else if (id === '8ball') {
+        const ans = ['SO FETCH! ✨', 'DEFINITELY YES 💖', 'ASK AGAIN LATER 🔮', 'AS IF! 🙄', '100% BLING 💎', 'SIGNS POINT TO YES 🌟'];
+        const pick = ans[Math.floor(Math.random() * ans.length)];
+        screen.innerHTML = `
+          <div style="margin:auto; text-align:center;">
+            <div style="font-size:36px;">🎱</div>
+            <div style="font-size:13px; font-weight:bold; margin:8px 0; color:#ffd1e8;">${pick}</div>
+            <button class="mini-btn" onclick="launchApp('8ball')">SHAKE AGAIN</button>
+          </div>`;
+      } else if (id === 'theme') {
+        screen.innerHTML = `
+          <div style="font-size:11px; font-weight:bold; margin-bottom:8px;">🎨 PHONE CUSTOMIZER</div>
+          <button class="mini-btn" style="width:100%; margin-bottom:8px;" onclick="cycleSkin()">📱 CHANGE SHELL COLOR</button>
+          <button class="mini-btn" style="width:100%;" onclick="cycleWall()">🖼️ CHANGE LCD WALLPAPER</button>`;
+      }
+    }
+
+    function selectTone(i) {
+      activeTone = i;
+      playRingtone(i);
+      launchApp('tones');
+    }
+
+    function saveAway() {
+      awayMsg = document.getElementById('awayIn').value || 'online xoxo';
+      localStorage.setItem('rz_away', awayMsg);
+      goHome();
+    }
+
+    function cycleSkin() {
+      skinIdx = (skinIdx + 1) % SKINS.length;
+      document.body.className = SKINS[skinIdx];
+      beep(880, 0.08);
+    }
+
+    function cycleWall() {
+      wallIdx = (wallIdx + 1) % WALLS.length;
+      document.getElementById('lcd').style.background = WALLS[wallIdx];
+      beep(980, 0.08);
+    }
+
+    /* SMS App */
+    function renderSMS() {
+      screen.innerHTML = `
+        <div style="font-size:11px; font-weight:bold; margin-bottom:4px;">💬 INBOX (${texts.length})</div>
+        <div style="display:flex; gap:4px; margin-bottom:6px;">
+          <input class="lcd-input" id="smsIn" placeholder="Type T9 text..." style="margin:0;" />
+          <button class="mini-btn" onclick="sendSMS()">SEND</button>
+        </div>` +
+        texts.map(t => `<div class="list-item" style="flex-direction:column; align-items:flex-start;"><b>${t.from}:</b><span>${t.msg}</span></div>`).join('');
+    }
+
+    function sendSMS() {
+      const val = document.getElementById('smsIn').value.trim();
+      if (!val) return;
+      texts.unshift({ from: 'ME', msg: val });
+      localStorage.setItem('rz_sms', JSON.stringify(texts));
+      document.getElementById('outerAlert').innerText = `✨ ${texts.length} TEXTS`;
+      beep(1046, 0.12);
+      renderSMS();
+    }
+
+    /* Voice Memos Recorder */
+    function renderMemos() {
+      screen.innerHTML = `
+        <div style="font-size:11px; font-weight:bold; margin-bottom:6px;">🎙️ VOICE MEMOS</div>
+        <button class="mini-btn" style="width:100%; margin-bottom:8px; background:${isRecMemo ? '#dc2626' : '#ff1493'};" onclick="toggleMemoRec()">
+          ${isRecMemo ? '⏹️ STOP RECORDING' : '⏺️ RECORD NEW MEMO'}
+        </button>` +
+        (memos.length ? memos.map((m, i) => `
+          <div class="list-item">
+            <span>📼 Memo #${memos.length - i}</span>
+            <audio controls src="${m}" style="height:22px; width:130px;"></audio>
+          </div>`).join('') : '<div style="font-size:10px; opacity:0.8; text-align:center;">No voice memos yet!</div>');
+    }
+
+    async function toggleMemoRec() {
+      if (!isRecMemo) {
+        try {
+          const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+          memoChunks = [];
+          mediaRec = new MediaRecorder(s);
+          mediaRec.ondataavailable = e => { if (e.data.size > 0) memoChunks.push(e.data); };
+          mediaRec.onstop = () => {
+            const blob = new Blob(memoChunks, { type: 'audio/webm' });
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              memos.unshift(reader.result);
+              if (memos.length > 5) memos.pop();
+              try { localStorage.setItem('rz_memos', JSON.stringify(memos)); } catch (e) {}
+              renderMemos();
+            };
+            reader.readAsDataURL(blob);
+            s.getTracks().forEach(t => t.stop());
           };
-          mRec.start();
-        } else { rec=false; sbtn.classList.remove('rec'); sbtn.innerText='⏺️'; stat.innerText='● CYBERSHOT HQ'; mRec.stop(); }
+          mediaRec.start();
+          isRecMemo = true;
+          renderMemos();
+        } catch (e) {
+          alert('Allow microphone access to record voice memos!');
+        }
+      } else {
+        isRecMemo = false;
+        mediaRec.stop();
       }
     }
 
-    function loadUp(e) {
-      const f = e.target.files[0]; if (!f) return;
-      const im = new Image(); im.onload = () => { picC.width=im.width; picC.height=im.height; ctx.drawImage(im,0,0); drawEffects(ctx,im.width,im.height); toEdit(); };
-      im.src = URL.createObjectURL(f);
-    }
-    function toEdit() { draw=false; liveC.hidden=true; picC.hidden=false; document.getElementById('zbox').style.display='none'; document.getElementById('liveCtl').style.display='none'; document.getElementById('editCtl').style.display='flex'; }
-    function retake() { draw=false; sel=null; picC.hidden=true; liveC.hidden=false; document.getElementById('zbox').style.display='flex'; document.getElementById('editCtl').style.display='none'; document.getElementById('liveCtl').style.display='flex'; document.querySelectorAll('.stk').forEach(s=>s.remove()); cap.style.display='none'; cap.value=''; }
-    function pickEl(el) { document.querySelectorAll('.stk').forEach(s=>s.classList.remove('sel')); sel=el; if(el&&el.classList.contains('stk')) el.classList.add('sel'); }
-    function rsz(d) { const t = sel || cap; const sc = Math.max(0.4, Math.min(3.5, parseFloat(t.dataset.sc||'1')+d)); t.dataset.sc=sc; if(t===cap) t.style.fontSize=Math.round(19*sc)+'px'; else t.style.transform=`scale(${sc})`; }
-    function togCap() { cap.style.fontFamily=fnt; cap.style.display=cap.style.display==='block'?'none':'block'; if(cap.style.display==='block'){ pickEl(cap); cap.focus(); } }
-    function setFnt(f,el) { fnt=f; cap.style.fontFamily=f; el.parentElement.querySelectorAll('.chip').forEach(x=>x.classList.remove('on')); el.classList.add('on'); }
-    function setPen(c,el) { pen=c; document.querySelectorAll('.dot').forEach(x=>x.classList.remove('on')); el.classList.add('on'); }
-    function togDrw() { draw=!draw; document.getElementById('dbtn').classList.toggle('pk',draw); }
-    function addEmo(e) { const s=document.createElement('div'); s.className='stk'; s.style.fontSize='46px'; s.innerText=e; s.style.left='42%'; s.style.top='38%'; drag(s); stage.appendChild(s); pickEl(s); }
-    function addImgStk(e) { const f=e.target.files[0]; if(!f)return; const s=document.createElement('div'); s.className='stk'; s.style.left='38%'; s.style.top='35%'; const im=document.createElement('img'); im.src=URL.createObjectURL(f); s.appendChild(im); drag(s); stage.appendChild(s); pickEl(s); }
-    function drag(el) {
-      el.onpointerdown = e => {
-        e.stopPropagation(); pickEl(el);
-        const sx = e.clientX - el.offsetLeft, sy = e.clientY - el.offsetTop;
-        window.onpointermove = ev => { el.style.left=(ev.clientX-sx)+'px'; el.style.top=(ev.clientY-sy)+'px'; };
-        window.onpointerup = () => { window.onpointermove=null; window.onpointerup=null; };
-      };
-    }
-    picC.onpointerdown = e => { if(!draw)return; isDrw=true; const r=picC.getBoundingClientRect(); ctx.beginPath(); ctx.moveTo((e.clientX-r.left)*(picC.width/r.width),(e.clientY-r.top)*(picC.height/r.height)); };
-    picC.onpointermove = e => { if(!isDrw||!draw)return; const r=picC.getBoundingClientRect(); ctx.strokeStyle=pen; ctx.lineWidth=Math.max(6,picC.width*0.012); ctx.lineCap='round'; ctx.lineTo((e.clientX-r.left)*(picC.width/r.width),(e.clientY-r.top)*(picC.height/r.height)); ctx.stroke(); };
-    window.onpointerup = () => isDrw = false;
-
-    function saveSnap() {
-      const r = stage.getBoundingClientRect(), sx = picC.width/r.width, sy = picC.height/r.height;
-      document.querySelectorAll('.stk').forEach(s => {
-        const sr = s.getBoundingClientRect(), im = s.querySelector('img');
-        if (im) ctx.drawImage(im,(sr.left-r.left)*sx,(sr.top-r.top)*sy,sr.width*sx,sr.height*sy);
-        else { ctx.font = Math.round(46*parseFloat(s.dataset.sc||'1')*sx)+'px sans-serif'; ctx.textAlign='center'; ctx.fillText(s.innerText,(sr.left-r.left+sr.width/2)*sx,(sr.top-r.top+sr.height*0.8)*sy); }
-      });
-      if (cap.style.display==='block' && cap.value.trim()) {
-        const cr = cap.getBoundingClientRect(), yp = (cr.top-r.top)*sy, bh = cr.height*sy;
-        ctx.fillStyle='#000b'; ctx.fillRect(0,yp,picC.width,bh); ctx.fillStyle='#fff';
-        ctx.font='bold '+Math.round(19*parseFloat(cap.dataset.sc||'1')*sx)+'px '+fnt; ctx.textAlign='center'; ctx.fillText(cap.value,picC.width/2,yp+bh*0.68);
-      }
-      ctx.fillStyle='#ffae00'; ctx.font='bold '+Math.round(20*sx)+'px monospace'; ctx.textAlign='right'; ctx.fillText(dt.innerText,picC.width-12*sx,picC.height-12*sy);
-      const url = picC.toDataURL('image/png'); fName = 'BLING_' + Date.now() + '.png';
-      try { const a = JSON.parse(localStorage.getItem('broll')||'[]'); a.unshift(url); if(a.length>8)a.pop(); localStorage.setItem('broll',JSON.stringify(a)); document.getElementById('cnt').innerText=a.length; } catch(e){}
-      picC.toBlob(b => {
-        blobOut=b; const ou=URL.createObjectURL(b);
-        document.getElementById('pVid').hidden=true;
-        const pi = document.getElementById('pImg'); pi.hidden=false; pi.src=url;
-        const dl = document.getElementById('dlA'); dl.href=ou; dl.download=fName;
-        document.getElementById('saveMod').classList.add('open');
-      });
-    }
-    async function shareIt() {
-      if (!blobOut) return;
-      const f = new File([blobOut], fName, { type: blobOut.type });
-      if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch(e){} }
-      else document.getElementById('dlA').click();
-    }
-    function openRoll() {
-      const a = JSON.parse(localStorage.getItem('broll')||'[]'); document.getElementById('cnt').innerText = a.length;
-      const rg = document.getElementById('rGrid');
-      rg.innerHTML = a.length ? '' : '<p style="grid-column:span 2;text-align:center;">No snaps yet!</p>';
-      a.forEach((s,i) => rg.innerHTML += `<div class="card"><img src="${s}"/><a href="${s}" download="snap_${i}.png" style="font-size:11px;">💾 Save</a></div>`);
-      document.getElementById('rollMod').classList.add('open');
-    }
-    document.getElementById('cnt').innerText = JSON.parse(localStorage.getItem('broll')||'[]').length;
-    startCam();
+    goHome();
   </script>
 </body>
 </html>
