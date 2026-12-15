@@ -31,11 +31,11 @@
     .stk.sel { outline: 2px dashed #00f0ff; border-radius: 6px; }
     .stk img { width: 88px; height: 88px; object-fit: contain; pointer-events: none; }
     .tabs { display: flex; background: #1b162e; border-top: 1px solid #fff2; }
-    .tab { flex: 1; padding: 7px 2px; text-align: center; font-size: 11px; font-weight: bold; cursor: pointer; opacity: 0.7; }
-    .tab.on { opacity: 1; background: rgba(255,20,147,0.28); border-bottom: 2px solid #ff1493; }
-    .rib { display: flex; gap: 6px; overflow-x: auto; padding: 7px 8px; background: #151126; scrollbar-width: none; }
+    .tab { flex: 1; padding: 8px 2px; text-align: center; font-size: 11px; font-weight: bold; cursor: pointer; opacity: 0.75; }
+    .tab.on { opacity: 1; background: rgba(255,20,147,0.3); border-bottom: 2px solid #ff1493; }
+    .rib { display: flex; gap: 6px; overflow-x: auto; padding: 8px; background: #151126; scrollbar-width: none; }
     .rib::-webkit-scrollbar { display: none; }
-    .chip { padding: 5px 10px; border-radius: 14px; font-size: 11px; font-weight: bold; background: rgba(255,255,255,0.1); white-space: nowrap; cursor: pointer; border: 1px solid #fff3; }
+    .chip { padding: 5px 11px; border-radius: 14px; font-size: 11px; font-weight: bold; background: rgba(255,255,255,0.12); white-space: nowrap; cursor: pointer; border: 1px solid #fff3; }
     .chip.on { background: #ff1493; border-color: #fff; }
     .deck { padding: 9px 10px 12px; background: #120e20; display: flex; flex-direction: column; gap: 8px; }
     .row { display: flex; align-items: center; justify-content: space-around; gap: 6px; }
@@ -63,7 +63,7 @@
       <span>📸 BLING_CAM_AR.EXE</span>
       <div style="display:flex; gap:5px;">
         <button class="btn" onclick="openRoll()">🖼️ Roll (<span id="cnt">0</span>)</button>
-        <button class="btn" onclick="upBg.click()">📂 Upload</button>
+        <button class="btn" onclick="document.getElementById('upBg').click()">📂 Upload</button>
         <input type="file" id="upBg" accept="image/*" hidden onchange="loadUp(event)" />
       </div>
     </div>
@@ -86,9 +86,9 @@
       <div class="tab" onclick="stab('f',this)">🎨 Filters (18)</div>
       <div class="tab" onclick="stab('g',this)">💡 Lighting (8)</div>
     </div>
-    <div class="rib" id="tab-l"></div>
-    <div class="rib" id="tab-f" style="display:none;"></div>
-    <div class="rib" id="tab-g" style="display:none;"></div>
+    <div class="rib" id="tab_l"></div>
+    <div class="rib" id="tab_f" style="display:none;"></div>
+    <div class="rib" id="tab_g" style="display:none;"></div>
     <div class="deck">
       <div class="row" id="liveCtl">
         <button class="ico on" id="fbtn" onclick="togFls()">⚡</button>
@@ -111,7 +111,7 @@
   </div>
   <div class="mod" id="saveMod">
     <div class="box">
-      <div class="bar" style="color:#fff;"><span>💾 Save to Photos</span><button onclick="saveMod.classList.remove('open')">✖</button></div>
+      <div class="bar" style="color:#fff;"><span>💾 Save to Photos</span><button onclick="document.getElementById('saveMod').classList.remove('open')">✖</button></div>
       <div style="padding:10px; text-align:center; display:flex; flex-direction:column; gap:8px;">
         <p style="margin:0; font-size:12px; font-weight:bold;">📱 Tap Share/Save OR press & hold image below!</p>
         <img id="pImg" style="max-height:48vh; object-fit:contain; border:2px solid #000;" hidden />
@@ -125,15 +125,18 @@
   </div>
   <div class="mod" id="rollMod">
     <div class="box">
-      <div class="bar" style="color:#fff;"><span>🖼️ Camera Roll</span><button onclick="rollMod.classList.remove('open')">✖</button></div>
+      <div class="bar" style="color:#fff;"><span>🖼️ Camera Roll</span><button onclick="document.getElementById('rollMod').classList.remove('open')">✖</button></div>
       <div class="grid" id="rGrid"></div>
     </div>
   </div>
   <script>
-    const lctx = liveC.getContext('2d'), ctx = picC.getContext('2d');
+    const vid = document.getElementById('vid'), liveC = document.getElementById('liveC'), picC = document.getElementById('picC');
+    const lctx = liveC.getContext('2d'), ctx = picC.getContext('2d'), stage = document.getElementById('stage');
+    const fls = document.getElementById('fls'), cap = document.getElementById('cap'), dt = document.getElementById('dt');
     let strm = null, trk = null, face = 'user', zm = 1, lens = 'puppy', flt = 'digicam', lgt = 'flash';
     let flsOn = true, mode = 'photo', rec = false, mRec = null, chunks = [], draw = false, isDrw = false;
     let pen = '#ff1493', fnt = 'Comic Sans MS, cursive', sel = null, blobOut = null, fName = 'BLING.png';
+
     const d = new Date();
     dt.innerText = "'03 " + String(d.getMonth() + 1).padStart(2, '0') + " " + String(d.getDate()).padStart(2, '0');
 
@@ -144,20 +147,28 @@
     const PENS = ['#ff1493','#00f0ff','#ffffff','#ffe600','#39ff14','#bf00ff','#ff6b00','#000000'];
     const EMOJIS = ['🦋','💋','🍒','💖','✨','👑','💿','🐾','🧸','⚡'];
 
-    LENSES.forEach(([k,v],i) => tab_l.innerHTML += `<span class="chip ${i===0?'on':''}" onclick="pick('l','${k}',this)">${v}</span>`);
-    FILTERS.forEach(([k,v],i) => tab_f.innerHTML += `<span class="chip ${i===0?'on':''}" onclick="pick('f','${k}',this)">${v}</span>`);
-    LIGHTS.forEach(([k,v],i) => tab_g.innerHTML += `<span class="chip ${i===0?'on':''}" onclick="pick('g','${k}',this)">${v}</span>`);
-    fontBar.innerHTML = `<button class="btn" onclick="rsz(-0.2)">➖</button><button class="btn" onclick="rsz(0.2)">➕</button>` + FONTS.map(([f,n],i)=>`<span class="chip ${i===0?'on':''}" onclick="setFnt('${f}',this)">${n}</span>`).join('');
-    penBar.innerHTML = PENS.map((c,i)=>`<div class="dot ${i===0?'on':''}" style="background:${c}" onclick="setPen('${c}',this)"></div>`).join('') + `<button class="btn" id="dbtn" onclick="togDrw()">✏️ Draw</button>`;
-    stkBar.innerHTML = `<button class="btn pk" onclick="upStk.click()">+ Sticker</button><input type="file" id="upStk" accept="image/*" hidden onchange="addImgStk(event)" />` + EMOJIS.map(e=>`<span class="sbtn" onclick="addEmo('${e}')">${e}</span>`).join('');
+    const tabL = document.getElementById('tab_l'), tabF = document.getElementById('tab_f'), tabG = document.getElementById('tab_g');
+    LENSES.forEach(([k,v],i) => tabL.innerHTML += `<span class="chip ${i===0?'on':''}" onclick="pick('l','${k}',this)">${v}</span>`);
+    FILTERS.forEach(([k,v],i) => tabF.innerHTML += `<span class="chip ${i===0?'on':''}" onclick="pick('f','${k}',this)">${v}</span>`);
+    LIGHTS.forEach(([k,v],i) => tabG.innerHTML += `<span class="chip ${i===0?'on':''}" onclick="pick('g','${k}',this)">${v}</span>`);
+
+    document.getElementById('fontBar').innerHTML = `<button class="btn" onclick="rsz(-0.2)">➖</button><button class="btn" onclick="rsz(0.2)">➕</button>` + FONTS.map(([f,n],i)=>`<span class="chip ${i===0?'on':''}" onclick="setFnt('${f}',this)">${n}</span>`).join('');
+    document.getElementById('penBar').innerHTML = PENS.map((c,i)=>`<div class="dot ${i===0?'on':''}" style="background:${c}" onclick="setPen('${c}',this)"></div>`).join('') + `<button class="btn" id="dbtn" onclick="togDrw()">✏️ Draw</button>`;
+    document.getElementById('stkBar').innerHTML = `<button class="btn pk" onclick="document.getElementById('upStk').click()">+ Sticker</button><input type="file" id="upStk" accept="image/*" hidden onchange="addImgStk(event)" />` + EMOJIS.map(e=>`<span class="sbtn" onclick="addEmo('${e}')">${e}</span>`).join('');
 
     function stab(t, el) {
-      document.querySelectorAll('.tab').forEach(x => x.classList.remove('on')); el.classList.add('on');
-      ['l','f','g'].forEach(k => document.getElementById('tab-'+k).style.display = k===t ? 'flex' : 'none');
+      document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
+      el.classList.add('on');
+      tabL.style.display = t === 'l' ? 'flex' : 'none';
+      tabF.style.display = t === 'f' ? 'flex' : 'none';
+      tabG.style.display = t === 'g' ? 'flex' : 'none';
     }
     function pick(t, k, el) {
-      el.parentElement.querySelectorAll('.chip').forEach(x => x.classList.remove('on')); el.classList.add('on');
-      if (t==='l') lens = k; else if (t==='f') flt = k; else lgt = k;
+      el.parentElement.querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
+      el.classList.add('on');
+      if (t === 'l') lens = k;
+      else if (t === 'f') flt = k;
+      else lgt = k;
     }
 
     async function startCam() {
@@ -167,15 +178,16 @@
       vid.srcObject = strm; trk = strm.getVideoTracks()[0]; await vid.play(); loop();
     }
     function flip() { face = face === 'user' ? 'environment' : 'user'; startCam(); }
-    function setZ(v) { zm = parseFloat(v); zval.innerText = zm.toFixed(1) + 'x'; }
+    function setZ(v) { zm = parseFloat(v); document.getElementById('zval').innerText = zm.toFixed(1) + 'x'; }
     async function togFls() {
-      flsOn = !flsOn; fbtn.classList.toggle('on', flsOn);
+      flsOn = !flsOn; document.getElementById('fbtn').classList.toggle('on', flsOn);
       if (trk && trk.getCapabilities && trk.getCapabilities().torch) {
         try { await trk.applyConstraints({ advanced: [{ torch: flsOn }] }); } catch (e) {}
       }
     }
     function burst() { if (!flsOn) return; fls.style.opacity = '1'; setTimeout(() => fls.style.opacity = '0', 200); }
     function cycMode() {
+      const mbtn = document.getElementById('mbtn'), mlbl = document.getElementById('mlbl'), sbtn = document.getElementById('sbtn');
       if (mode==='photo') { mode='strip'; mbtn.innerText='🎥'; mlbl.innerText='4-STRIP'; sbtn.innerText='🎞️'; }
       else if (mode==='strip') { mode='video'; mbtn.innerText='📸'; mlbl.innerText='VIDEO'; sbtn.innerText='⏺️'; }
       else { mode='photo'; mbtn.innerText='🎞️'; mlbl.innerText='PHOTO'; sbtn.innerText='📸'; }
@@ -227,6 +239,7 @@
     }
 
     async function shoot() {
+      const sbtn = document.getElementById('sbtn'), stat = document.getElementById('stat');
       if (mode==='photo') { burst(); picC.width=liveC.width; picC.height=liveC.height; ctx.drawImage(liveC,0,0); toEdit(); }
       else if (mode==='strip') {
         const w=liveC.width, h=liveC.height; picC.width=w; picC.height=h*2;
@@ -243,7 +256,11 @@
           mRec.ondataavailable = e => { if (e.data.size>0) chunks.push(e.data); };
           mRec.onstop = () => {
             blobOut = new Blob(chunks, { type: mime }); fName = 'BLING_' + Date.now() + (mime.includes('mp4')?'.mp4':'.webm');
-            const u = URL.createObjectURL(blobOut); pImg.hidden=true; pVid.hidden=false; pVid.src=u; dlA.href=u; dlA.download=fName; saveMod.classList.add('open');
+            const u = URL.createObjectURL(blobOut);
+            document.getElementById('pImg').hidden=true;
+            const pv = document.getElementById('pVid'); pv.hidden=false; pv.src=u;
+            const dl = document.getElementById('dlA'); dl.href=u; dl.download=fName;
+            document.getElementById('saveMod').classList.add('open');
           };
           mRec.start();
         } else { rec=false; sbtn.classList.remove('rec'); sbtn.innerText='⏺️'; stat.innerText='● AR READY'; mRec.stop(); }
@@ -255,14 +272,14 @@
       const im = new Image(); im.onload = () => { picC.width=im.width; picC.height=im.height; ctx.drawImage(im,0,0); drawEffects(ctx,im.width,im.height); toEdit(); };
       im.src = URL.createObjectURL(f);
     }
-    function toEdit() { draw=false; liveC.hidden=true; picC.hidden=false; zbox.style.display='none'; liveCtl.style.display='none'; editCtl.style.display='flex'; }
-    function retake() { draw=false; sel=null; picC.hidden=true; liveC.hidden=false; zbox.style.display='flex'; editCtl.style.display='none'; liveCtl.style.display='flex'; document.querySelectorAll('.stk').forEach(s=>s.remove()); cap.style.display='none'; cap.value=''; }
+    function toEdit() { draw=false; liveC.hidden=true; picC.hidden=false; document.getElementById('zbox').style.display='none'; document.getElementById('liveCtl').style.display='none'; document.getElementById('editCtl').style.display='flex'; }
+    function retake() { draw=false; sel=null; picC.hidden=true; liveC.hidden=false; document.getElementById('zbox').style.display='flex'; document.getElementById('editCtl').style.display='none'; document.getElementById('liveCtl').style.display='flex'; document.querySelectorAll('.stk').forEach(s=>s.remove()); cap.style.display='none'; cap.value=''; }
     function pickEl(el) { document.querySelectorAll('.stk').forEach(s=>s.classList.remove('sel')); sel=el; if(el&&el.classList.contains('stk')) el.classList.add('sel'); }
     function rsz(d) { const t = sel || cap; const sc = Math.max(0.4, Math.min(3.5, parseFloat(t.dataset.sc||'1')+d)); t.dataset.sc=sc; if(t===cap) t.style.fontSize=Math.round(19*sc)+'px'; else t.style.transform=`scale(${sc})`; }
     function togCap() { cap.style.fontFamily=fnt; cap.style.display=cap.style.display==='block'?'none':'block'; if(cap.style.display==='block'){ pickEl(cap); cap.focus(); } }
     function setFnt(f,el) { fnt=f; cap.style.fontFamily=f; el.parentElement.querySelectorAll('.chip').forEach(x=>x.classList.remove('on')); el.classList.add('on'); }
     function setPen(c,el) { pen=c; document.querySelectorAll('.dot').forEach(x=>x.classList.remove('on')); el.classList.add('on'); }
-    function togDrw() { draw=!draw; dbtn.classList.toggle('pk',draw); }
+    function togDrw() { draw=!draw; document.getElementById('dbtn').classList.toggle('pk',draw); }
     function addEmo(e) { const s=document.createElement('div'); s.className='stk'; s.style.fontSize='48px'; s.innerText=e; s.style.left='42%'; s.style.top='38%'; drag(s); stage.appendChild(s); pickEl(s); }
     function addImgStk(e) { const f=e.target.files[0]; if(!f)return; const s=document.createElement('div'); s.className='stk'; s.style.left='38%'; s.style.top='35%'; const im=document.createElement('img'); im.src=URL.createObjectURL(f); s.appendChild(im); drag(s); stage.appendChild(s); pickEl(s); }
     function drag(el) {
@@ -291,22 +308,29 @@
       }
       ctx.fillStyle='#ffae00'; ctx.font='bold '+Math.round(20*sx)+'px monospace'; ctx.textAlign='right'; ctx.fillText(dt.innerText,picC.width-12*sx,picC.height-12*sy);
       const url = picC.toDataURL('image/png'); fName = 'BLING_' + Date.now() + '.png';
-      try { const a = JSON.parse(localStorage.getItem('broll')||'[]'); a.unshift(url); if(a.length>8)a.pop(); localStorage.setItem('broll',JSON.stringify(a)); cnt.innerText=a.length; } catch(e){}
-      picC.toBlob(b => { blobOut=b; const ou=URL.createObjectURL(b); pVid.hidden=true; pImg.hidden=false; pImg.src=url; dlA.href=ou; dlA.download=fName; saveMod.classList.add('open'); });
+      try { const a = JSON.parse(localStorage.getItem('broll')||'[]'); a.unshift(url); if(a.length>8)a.pop(); localStorage.setItem('broll',JSON.stringify(a)); document.getElementById('cnt').innerText=a.length; } catch(e){}
+      picC.toBlob(b => {
+        blobOut=b; const ou=URL.createObjectURL(b);
+        document.getElementById('pVid').hidden=true;
+        const pi = document.getElementById('pImg'); pi.hidden=false; pi.src=url;
+        const dl = document.getElementById('dlA'); dl.href=ou; dl.download=fName;
+        document.getElementById('saveMod').classList.add('open');
+      });
     }
     async function shareIt() {
       if (!blobOut) return;
       const f = new File([blobOut], fName, { type: blobOut.type });
       if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch(e){} }
-      else dlA.click();
+      else document.getElementById('dlA').click();
     }
     function openRoll() {
-      const a = JSON.parse(localStorage.getItem('broll')||'[]'); cnt.innerText = a.length;
-      rGrid.innerHTML = a.length ? '' : '<p style="grid-column:span 2;text-align:center;">No snaps yet!</p>';
-      a.forEach((s,i) => rGrid.innerHTML += `<div class="card"><img src="${s}"/><a href="${s}" download="snap_${i}.png" style="font-size:11px;">💾 Save</a></div>`);
-      rollMod.classList.add('open');
+      const a = JSON.parse(localStorage.getItem('broll')||'[]'); document.getElementById('cnt').innerText = a.length;
+      const rg = document.getElementById('rGrid');
+      rg.innerHTML = a.length ? '' : '<p style="grid-column:span 2;text-align:center;">No snaps yet!</p>';
+      a.forEach((s,i) => rg.innerHTML += `<div class="card"><img src="${s}"/><a href="${s}" download="snap_${i}.png" style="font-size:11px;">💾 Save</a></div>`);
+      document.getElementById('rollMod').classList.add('open');
     }
-    cnt.innerText = JSON.parse(localStorage.getItem('broll')||'[]').length;
+    document.getElementById('cnt').innerText = JSON.parse(localStorage.getItem('broll')||'[]').length;
     startCam();
   </script>
 </body>
