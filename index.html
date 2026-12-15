@@ -7,792 +7,423 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Bling Cam" />
-  <title>BLING_CAM.EXE // Y2K Snap & Purikura Booth</title>
-    <link rel="icon" type="image/png" href="icon2.png" />
+  <title>BLING_CAM.EXE // 2000s Digicam & Snap Booth</title>
+  <link rel="icon" type="image/png" href="icon2.png" />
   <link rel="apple-touch-icon" href="icon2.png" />
   <link href="https://googleapis.com" rel="stylesheet">
   <style>
-    :root {
-      --pink: #ff1493;
-      --cyan: #00f0ff;
-      --xp-gray: #ece9d8;
-      --xp-blue: linear-gradient(90deg, #ff007f, #7928ca, #0070f3);
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: radial-gradient(circle at top left, #ff71ce, #b967ff, #01cdfe);
-      font-family: 'Tahoma', sans-serif;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 10px;
-      color: #fff;
-    }
-
-    .cam-window {
-      width: 100%;
-      max-width: 480px;
-      background: #141122;
-      border-top: 3px solid #fff;
-      border-left: 3px solid #fff;
-      border-right: 3px solid #333;
-      border-bottom: 3px solid #333;
-      border-radius: 12px;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65), 0 0 25px rgba(255, 20, 147, 0.6);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .titlebar {
-      background: var(--xp-blue);
-      padding: 8px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: bold;
-      font-size: 13px;
-      border-bottom: 2px solid #000;
-      text-shadow: 1px 1px 2px #000;
-    }
-
-    .y2k-btn {
-      background: linear-gradient(180deg, rgba(255,255,255,0.35), rgba(255,255,255,0.1));
-      border-top: 2px solid #fff;
-      border-left: 2px solid #fff;
-      border-right: 2px solid #222;
-      border-bottom: 2px solid #222;
-      color: #fff;
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: bold;
-      cursor: pointer;
-      text-shadow: 1px 1px 1px #000;
-    }
-
-    .y2k-btn:active {
-      transform: translateY(1px);
-    }
-
-    .y2k-btn.pink {
-      background: linear-gradient(180deg, #ff5db1, #ef017c);
-      border-radius: 20px;
-    }
-
-    /* Viewfinder Container */
-    .viewfinder-wrap {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 3 / 4;
-      background: #000;
-      overflow: hidden;
-      touch-action: none;
-    }
-
-    video, #photoCanvas {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .mirrored {
-      transform: scaleX(-1);
-    }
-
-    /* Live Lens Overlays (Snapchat Style) */
-    .lens-layer {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 6;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      align-items: center;
-      overflow: hidden;
-    }
-
-    /* Lens: Butterfly Crown */
-    .lens-butterflies {
-      width: 100%;
-      padding-top: 38px;
-      display: flex;
-      justify-content: space-around;
-      font-size: 38px;
-      filter: drop-shadow(0 0 8px #ff1493);
-      animation: floatY 2.5s ease-in-out infinite;
-    }
-
-    @keyframes floatY {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-8px); }
-    }
-
-    /* Lens: Cyber Angel Halo */
-    .lens-angel {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 36px 14px;
-    }
-    .angel-halo {
-      width: 150px;
-      height: 36px;
-      border: 5px solid #fff7ae;
-      border-radius: 50%;
-      box-shadow: 0 0 18px #ffd700, inset 0 0 10px #ffd700;
-    }
-    .angel-wings {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      font-size: 56px;
-      filter: drop-shadow(0 0 12px #fff);
-    }
-
-    /* Lens: Y2K Cyber Visor Shades (Draggable on screen!) */
-    .lens-shades {
-      pointer-events: auto;
-      cursor: grab;
-      margin-top: 36%;
-      font-size: 86px;
-      filter: drop-shadow(0 4px 12px rgba(0, 240, 255, 0.85));
-      touch-action: none;
-    }
-
-    /* Lens: Kawaii Sparkle Frame */
-    .lens-sparkles {
-      width: 100%;
-      height: 100%;
-      border: 10px solid rgba(255, 20, 147, 0.55);
-      box-shadow: inset 0 0 35px rgba(255, 105, 180, 0.8);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 40px 18px;
-      font-size: 32px;
-    }
-
-    /* Lens: VHS CRT Scanlines */
-    .lens-scanlines {
-      width: 100%;
-      height: 100%;
-      background: repeating-linear-gradient(
-        to bottom,
-        rgba(0, 0, 0, 0) 0px,
-        rgba(0, 0, 0, 0) 2px,
-        rgba(0, 0, 0, 0.32) 3px,
-        rgba(0, 0, 0, 0.32) 4px
-      );
-      box-shadow: inset 0 0 50px rgba(0,0,0,0.65);
-    }
-
-    /* Lens: Y2K Teen Magazine Cover */
-    .lens-magazine {
-      width: 100%;
-      height: 100%;
-      border: 8px solid #ff1493;
-      padding: 28px 12px 36px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .mag-title {
-      font-family: 'Impact', sans-serif;
-      font-size: 42px;
-      letter-spacing: 2px;
-      color: #ff1493;
-      -webkit-text-stroke: 1.5px #fff;
-      text-align: center;
-      text-shadow: 3px 3px 0 #000;
-    }
-    .mag-headlines {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      font-size: 13px;
-      font-weight: bold;
-      text-shadow: 1px 1px 2px #000;
-    }
-    .mag-pill {
-      background: #ff1493;
-      color: #fff;
-      padding: 4px 8px;
-      border-radius: 6px;
-      border: 1px solid #fff;
-      transform: rotate(-3deg);
-    }
-
-    /* Y2K Digicam Overlay HUD */
-    .cam-hud {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      font-family: 'VT323', monospace;
-      z-index: 8;
-    }
-
-    .hud-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 18px;
-      text-shadow: 1px 1px 2px #000;
-    }
-
-    .rec-badge {
-      color: #ff2a5f;
-      animation: blink 1.2s infinite;
-    }
-
-    @keyframes blink {
-      50% { opacity: 0.3; }
-    }
-
-    .hud-date {
-      color: #ffae00;
-      font-size: 20px;
-      text-align: right;
-      text-shadow: 1px 1px 2px #000;
-    }
-
-    .flash-overlay {
-      position: absolute;
-      inset: 0;
-      background: #fff;
-      opacity: 0;
-      pointer-events: none;
-      z-index: 30;
-      transition: opacity 0.15s ease-out;
-    }
-
-    /* Snapchat Style Caption Bar */
-    .snap-caption {
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 52%;
-      background: rgba(0, 0, 0, 0.68);
-      color: #fff;
-      padding: 8px 12px;
-      text-align: center;
-      font-family: 'Comic Neue', cursive;
-      font-size: 18px;
-      border: none;
-      outline: none;
-      z-index: 15;
-      display: none;
-    }
-
-    /* Draggable Stickers */
-    .placed-sticker {
-      position: absolute;
-      font-size: 44px;
-      cursor: grab;
-      z-index: 16;
-      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.6));
-      touch-action: none;
-    }
-
-    /* Dual Filter & Lens Ribbons */
-    .ribbon-wrap {
-      background: #1d1830;
-      border-top: 1px solid rgba(255,255,255,0.15);
-      padding: 6px 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .filter-bar {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    .filter-bar::-webkit-scrollbar { display: none; }
-
-    .filter-chip {
-      padding: 5px 11px;
-      border-radius: 14px;
-      font-size: 11px;
-      font-weight: bold;
-      background: rgba(255,255,255,0.12);
-      white-space: nowrap;
-      cursor: pointer;
-      border: 1px solid transparent;
-    }
-
-    .filter-chip.active {
-      background: var(--pink);
-      border-color: #fff;
-      box-shadow: 0 0 10px rgba(255, 20, 147, 0.7);
-    }
-
-    .lens-chip {
-      padding: 5px 11px;
-      border-radius: 14px;
-      font-size: 11px;
-      font-weight: bold;
-      background: rgba(0, 240, 255, 0.14);
-      white-space: nowrap;
-      cursor: pointer;
-      border: 1px solid rgba(0, 240, 255, 0.35);
-    }
-
-    .lens-chip.active {
-      background: #00b4d8;
-      color: #000;
-      border-color: #fff;
-      box-shadow: 0 0 10px rgba(0, 240, 255, 0.8);
-    }
-
-    /* Bottom Shutter & Edit Deck */
-    .controls-deck {
-      padding: 12px;
-      background: #141122;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .shutter-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-around;
-    }
-
-    .shutter-btn {
-      width: 66px;
-      height: 66px;
-      border-radius: 50%;
-      background: radial-gradient(circle, #ff5db1 30%, #ff1493 100%);
-      border: 4px solid #fff;
-      box-shadow: 0 0 18px rgba(255, 20, 147, 0.85);
-      cursor: pointer;
-      font-size: 24px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.1s;
-    }
-
-    .shutter-btn:active {
-      transform: scale(0.92);
-    }
-
-    .tool-circle {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: rgba(255,255,255,0.14);
-      border: 1px solid rgba(255,255,255,0.35);
-      color: #fff;
-      font-size: 18px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .tool-circle.active {
-      background: var(--pink);
-      border-color: #fff;
-    }
-
-    .edit-tools {
-      display: none;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .sticker-strip {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 4px 0;
-      font-size: 26px;
-    }
-
-    .sticker-strip span {
-      cursor: pointer;
-      background: rgba(255,255,255,0.1);
-      padding: 4px 8px;
-      border-radius: 8px;
-    }
-
-    .action-row {
-      display: flex;
-      gap: 8px;
-      justify-content: space-between;
-    }
-
-    /* Saved Gallery Modal */
-    .modal-bg {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.8);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 50;
-      padding: 14px;
-    }
-
-    .modal-bg.open {
-      display: flex;
-    }
-
-    .gallery-box {
-      width: 100%;
-      max-width: 460px;
-      max-height: 82vh;
-      background: var(--xp-gray);
-      color: #000;
-      border: 3px solid #0054e3;
-      border-radius: 8px;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .gallery-grid {
-      padding: 12px;
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      overflow-y: auto;
-    }
-
-    .gallery-card {
-      background: #fff;
-      padding: 5px;
-      border: 1px solid #999;
-      border-radius: 4px;
-      text-align: center;
-    }
-
-    .gallery-card img {
-      width: 100%;
-      border-radius: 3px;
-      display: block;
-    }
-
-    /* 8 CSS Live Color & Texture Filters */
-    .f-normal    { filter: none; }
-    .f-digicam   { filter: contrast(1.22) saturate(1.35) brightness(1.08); }
-    .f-barbie    { filter: contrast(1.12) brightness(1.12) saturate(1.55) hue-rotate(-14deg); }
-    .f-angel     { filter: contrast(1.05) brightness(1.22) saturate(1.25) blur(0.3px); }
-    .f-nokia     { filter: grayscale(1) sepia(1) hue-rotate(155deg) saturate(3) contrast(1.3); }
-    .f-matrix    { filter: grayscale(1) sepia(1) hue-rotate(70deg) saturate(4) contrast(1.4); }
-    .f-vhs       { filter: contrast(1.35) saturate(1.6) sepia(0.25); }
-    .f-paparazzi { filter: grayscale(1) contrast(1.45) brightness(1.1); }
+    :root { --pink: #ff1493; --cyan: #00f0ff; --xp-gray: #ece9d8; --xp-bar: linear-gradient(90deg, #ff007f 0%, #9d4edd 50%, #0070f3 100%); }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    body { margin: 0; min-height: 100vh; background: radial-gradient(circle at top left, #ff71ce, #b967ff, #01cdfe, #05ffa1); background-size: 200% 200%; animation: bgGlow 10s ease infinite; font-family: 'Tahoma', sans-serif; display: flex; align-items: center; justify-content: center; padding: 8px; color: #fff; }
+    @keyframes bgGlow { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+    .cam-window { width: 100%; max-width: 490px; background: rgba(18, 14, 32, 0.96); border-top: 3px solid #fff; border-left: 3px solid #fff; border-right: 3px solid #3a3556; border-bottom: 3px solid #3a3556; border-radius: 14px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 30px rgba(255, 20, 147, 0.65); overflow: hidden; display: flex; flex-direction: column; }
+    .titlebar { background: var(--xp-bar); padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 13px; border-bottom: 2px solid #000; text-shadow: 1px 1px 2px #000; }
+    .y2k-btn { background: linear-gradient(180deg, rgba(255,255,255,0.38), rgba(255,255,255,0.12)); border-top: 2px solid #fff; border-left: 2px solid #fff; border-right: 2px solid #222; border-bottom: 2px solid #222; color: #fff; padding: 5px 10px; border-radius: 7px; font-size: 11px; font-weight: bold; cursor: pointer; text-shadow: 1px 1px 1px #000; white-space: nowrap; }
+    .y2k-btn:active { transform: translateY(1px); }
+    .y2k-btn.pink { background: linear-gradient(180deg, #ff69b4, #e60073); border-radius: 20px; padding: 6px 14px; }
+    .viewfinder-wrap { position: relative; width: 100%; aspect-ratio: 3 / 4; background: #000; overflow: hidden; touch-action: none; }
+    video, #photoCanvas { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .mirrored { transform: scaleX(-1); }
+    .lighting-layer { position: absolute; inset: 0; pointer-events: none; z-index: 5; transition: all 0.25s ease; }
+    .light-none { background: transparent; }
+    .light-flash2003 { background: radial-gradient(circle at 50% 42%, rgba(255,255,255,0.34) 0%, rgba(255,245,220,0.1) 45%, rgba(0,0,0,0.45) 100%); mix-blend-mode: screen; }
+    .light-golden { background: linear-gradient(135deg, rgba(255,180,60,0.35), rgba(255,90,140,0.25), rgba(255,230,150,0.2)); mix-blend-mode: screen; }
+    .light-cyberpink { background: radial-gradient(circle at 20% 20%, rgba(255,20,147,0.42), transparent 60%), radial-gradient(circle at 80% 80%, rgba(0,240,255,0.38), transparent 60%); mix-blend-mode: screen; }
+    .light-angel { background: radial-gradient(circle at 50% 35%, rgba(255,255,255,0.5), rgba(180,220,255,0.22) 60%, transparent 100%); mix-blend-mode: screen; }
+    .light-prism { background: linear-gradient(45deg, rgba(255,0,128,0.24), rgba(255,255,0,0.2), rgba(0,255,255,0.24), rgba(140,0,255,0.24)); mix-blend-mode: screen; }
+    .lens-layer { position: absolute; inset: 0; pointer-events: none; z-index: 7; display: flex; flex-direction: column; justify-content: space-between; align-items: center; overflow: hidden; }
+    .drag-lens-item { pointer-events: auto; cursor: grab; touch-action: none; position: absolute; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.55)); }
+    .cam-hud { position: absolute; inset: 0; pointer-events: none; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; font-family: 'VT323', monospace; z-index: 9; }
+    .hud-top { display: flex; justify-content: space-between; align-items: center; font-size: 19px; text-shadow: 1px 1px 2px #000; }
+    .rec-dot { color: #ff2a5f; animation: blink 1s infinite; }
+    @keyframes blink { 50% { opacity: 0.25; } }
+    .hud-date { color: #ffae00; font-size: 21px; text-align: right; text-shadow: 1px 1px 2px #000; }
+    .flash-burst { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 40; transition: opacity 0.14s ease-out; }
+    .snap-caption { position: absolute; left: 0; right: 0; top: 52%; background: rgba(0, 0, 0, 0.72); color: #fff; padding: 8px 12px; text-align: center; font-size: 19px; border: none; outline: none; z-index: 18; display: none; }
+    .placed-sticker { position: absolute; cursor: grab; z-index: 16; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.55)); touch-action: none; display: inline-flex; align-items: center; justify-content: center; }
+    .placed-sticker img { width: 86px; height: 86px; object-fit: contain; pointer-events: none; }
+    .studio-tabs { display: flex; background: #1b162e; border-top: 1px solid rgba(255,255,255,0.15); border-bottom: 1px solid rgba(255,255,255,0.12); }
+    .studio-tab { flex: 1; padding: 7px 4px; text-align: center; font-size: 11px; font-weight: bold; cursor: pointer; color: rgba(255,255,255,0.7); border-bottom: 2px solid transparent; }
+    .studio-tab.active { color: #fff; background: rgba(255, 20, 147, 0.22); border-bottom: 2px solid var(--pink); }
+    .ribbon-scroll { display: flex; gap: 6px; overflow-x: auto; padding: 8px 10px; background: #151126; scrollbar-width: none; }
+    .ribbon-scroll::-webkit-scrollbar { display: none; }
+    .pill-chip { padding: 5px 11px; border-radius: 16px; font-size: 11px; font-weight: bold; background: rgba(255,255,255,0.1); white-space: nowrap; cursor: pointer; border: 1px solid rgba(255,255,255,0.18); }
+    .pill-chip.active { background: linear-gradient(90deg, #ff1493, #9d4edd); border-color: #fff; box-shadow: 0 0 10px rgba(255, 20, 147, 0.75); }
+    .controls-deck { padding: 10px 12px 14px; background: #120e20; display: flex; flex-direction: column; gap: 9px; }
+    .shutter-row { display: flex; align-items: center; justify-content: space-around; }
+    .shutter-btn { width: 66px; height: 66px; border-radius: 50%; background: radial-gradient(circle, #ff69b4 25%, #ff1493 100%); border: 4px solid #fff; box-shadow: 0 0 20px rgba(255, 20, 147, 0.9); cursor: pointer; font-size: 24px; display: flex; align-items: center; justify-content: center; }
+    .shutter-btn.recording { background: radial-gradient(circle, #ff4d4d 30%, #cc0000 100%); animation: pulseRec 0.9s infinite; }
+    @keyframes pulseRec { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+    .tool-circle { width: 42px; height: 42px; border-radius: 50%; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.3); color: #fff; font-size: 17px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .tool-circle.active { background: var(--pink); border-color: #fff; }
+    .edit-tools { display: none; flex-direction: column; gap: 8px; }
+    .sub-bar { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding: 2px 0; scrollbar-width: none; }
+    .sub-bar::-webkit-scrollbar { display: none; }
+    .color-dot { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; cursor: pointer; flex-shrink: 0; }
+    .color-dot.active { transform: scale(1.22); box-shadow: 0 0 8px #fff; }
+    .sticker-btn { font-size: 24px; background: rgba(255,255,255,0.1); padding: 3px 7px; border-radius: 8px; cursor: pointer; flex-shrink: 0; }
+    .action-row { display: flex; gap: 6px; justify-content: space-between; flex-wrap: wrap; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.84); display: none; align-items: center; justify-content: center; z-index: 60; padding: 14px; }
+    .modal-bg.open { display: flex; }
+    .xp-modal { width: 100%; max-width: 440px; max-height: 86vh; background: var(--xp-gray); color: #000; border: 3px solid #0054e3; border-radius: 10px; display: flex; flex-direction: column; overflow: hidden; }
+    .gallery-grid { padding: 10px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; overflow-y: auto; }
+    .gallery-card { background: #fff; padding: 5px; border: 1px solid #999; border-radius: 6px; text-align: center; }
+    .gallery-card img { width: 100%; border-radius: 4px; display: block; }
+    .f-digicam { filter: contrast(1.2) saturate(1.38) brightness(1.08); }
+    .f-sony2004 { filter: contrast(1.26) saturate(1.45) brightness(1.12) sepia(0.12); }
+    .f-barbie { filter: contrast(1.12) brightness(1.14) saturate(1.55) hue-rotate(-15deg); }
+    .f-angel { filter: contrast(1.04) brightness(1.22) saturate(1.25); }
+    .f-softpeach { filter: contrast(1.08) brightness(1.15) saturate(1.35) sepia(0.22) hue-rotate(-8deg); }
+    .f-y2kblue { filter: contrast(1.18) brightness(1.08) saturate(1.3) hue-rotate(15deg); }
+    .f-nokia { filter: grayscale(1) sepia(1) hue-rotate(155deg) saturate(3.2) contrast(1.3); }
+    .f-matrix { filter: grayscale(1) sepia(1) hue-rotate(70deg) saturate(4) contrast(1.4); }
+    .f-vhs { filter: contrast(1.35) saturate(1.6) sepia(0.28); }
+    .f-disposable { filter: contrast(1.28) saturate(1.35) sepia(0.24) brightness(1.05); }
+    .f-bratz { filter: contrast(1.25) saturate(1.75) brightness(1.08) hue-rotate(-10deg); }
+    .f-cyberlime { filter: contrast(1.2) saturate(1.5) hue-rotate(55deg); }
+    .f-lavender { filter: contrast(1.1) brightness(1.15) saturate(1.4) hue-rotate(235deg); }
+    .f-sunset { filter: contrast(1.22) saturate(1.65) sepia(0.32) hue-rotate(-18deg); }
+    .f-paparazzi { filter: grayscale(1) contrast(1.5) brightness(1.12); }
+    .f-normal { filter: none; }
   </style>
 </head>
 <body>
-
   <div class="cam-window">
     <div class="titlebar">
       <span>📸 BLING_CAM.EXE</span>
       <div style="display:flex; gap:6px;">
         <button class="y2k-btn" onclick="openGallery()">🖼️ Roll (<span id="rollCount">0</span>)</button>
-        <button class="y2k-btn" onclick="uploadBackgroundPhoto()">📂 Upload</button>
+        <button class="y2k-btn" onclick="document.getElementById('bgUploadInput').click()">📂 Upload</button>
         <input type="file" id="bgUploadInput" accept="image/*" hidden onchange="loadUploadedPhoto(event)" />
       </div>
     </div>
-
-    <!-- Main Camera / Canvas Stage -->
     <div class="viewfinder-wrap" id="stage">
-      <div class="flash-overlay" id="flashOverlay"></div>
-
+      <div class="flash-burst" id="flashOverlay"></div>
       <video id="videoFeed" autoplay playsinline muted class="mirrored f-digicam"></video>
       <canvas id="photoCanvas" style="display:none;"></canvas>
-
-      <!-- Live Snapchat-Style AR Lens Overlay -->
+      <div class="lighting-layer light-flash2003" id="lightingLayer"></div>
       <div class="lens-layer" id="lensLayer"></div>
-
-      <!-- Y2K Digicam Date & Status Stamp -->
       <div class="cam-hud">
         <div class="hud-top">
-          <span class="rec-badge">● Y2K CAM</span>
-          <span id="modeLabel">SINGLE SNAP</span>
+          <span class="rec-dot" id="hudStatus">● DIGICAM HQ</span>
+          <span id="modeLabel">PHOTO MODE</span>
         </div>
         <div class="hud-date" id="dateStamp">'03 12 15</div>
       </div>
-
-      <input type="text" class="snap-caption" id="snapCaption" placeholder="Type caption here..." />
+      <input type="text" class="snap-caption" id="snapCaption" placeholder="Tap to type caption..." />
     </div>
-
-    <!-- Dual Filter & AR Lens Bars -->
-    <div class="ribbon-wrap">
-      <!-- Row 1: Color Grading Filters -->
-      <div class="filter-bar">
-        <span class="filter-chip active" onclick="setFilter('f-digicam', this)">✨ 2003 Digicam</span>
-        <span class="filter-chip" onclick="setFilter('f-barbie', this)">💖 Cyber Pink</span>
-        <span class="filter-chip" onclick="setFilter('f-angel', this)">☁️ Angel Glow</span>
-        <span class="filter-chip" onclick="setFilter('f-vhs', this)">📼 VHS Tape</span>
-        <span class="filter-chip" onclick="setFilter('f-nokia', this)">📱 Nokia Blue</span>
-        <span class="filter-chip" onclick="setFilter('f-matrix', this)">📟 Matrix</span>
-        <span class="filter-chip" onclick="setFilter('f-paparazzi', this)">📷 Paparazzi B&W</span>
-        <span class="filter-chip" onclick="setFilter('f-normal', this)">🚫 No Filter</span>
-      </div>
-
-      <!-- Row 2: Snapchat-Style Live Lenses & Frames -->
-      <div class="filter-bar">
-        <span class="lens-chip active" onclick="setLens('none', this)">👁️ No Lens</span>
-        <span class="lens-chip" onclick="setLens('butterflies', this)">🦋 Butterfly Crown</span>
-        <span class="lens-chip" onclick="setLens('angel', this)">😇 Halo & Wings</span>
-        <span class="lens-chip" onclick="setLens('shades', this)">🕶️ Cyber Shades</span>
-        <span class="lens-chip" onclick="setLens('sparkles', this)">✨ Glitter Frame</span>
-        <span class="lens-chip" onclick="setLens('magazine', this)">📰 Y2K Magazine</span>
-        <span class="lens-chip" onclick="setLens('scanlines', this)">📺 CRT Scanlines</span>
-      </div>
+    <div class="studio-tabs">
+      <div class="studio-tab active" onclick="switchStudioTab('filters', this)">🎨 16 Filters</div>
+      <div class="studio-tab" onclick="switchStudioTab('lenses', this)">🐶 Snap Lenses</div>
+      <div class="studio-tab" onclick="switchStudioTab('lighting', this)">💡 Lighting</div>
     </div>
-
-    <!-- Controls Deck -->
+    <div class="ribbon-scroll" id="tab-filters">
+      <span class="pill-chip active" onclick="setFilter('f-digicam', this)">✨ 2003 Digicam</span>
+      <span class="pill-chip" onclick="setFilter('f-sony2004', this)">📸 Sony CyberShot</span>
+      <span class="pill-chip" onclick="setFilter('f-barbie', this)">💖 Cyber Barbie</span>
+      <span class="pill-chip" onclick="setFilter('f-angel', this)">☁️ Angel Glow</span>
+      <span class="pill-chip" onclick="setFilter('f-bratz', this)">💋 Glossy Doll</span>
+      <span class="pill-chip" onclick="setFilter('f-softpeach', this)">🍑 Peach Flash</span>
+      <span class="pill-chip" onclick="setFilter('f-y2kblue', this)">🧊 Ice Blue</span>
+      <span class="pill-chip" onclick="setFilter('f-lavender', this)">🔮 Lilac Dream</span>
+      <span class="pill-chip" onclick="setFilter('f-sunset', this)">🌅 Cali Sunset</span>
+      <span class="pill-chip" onclick="setFilter('f-disposable', this)">🎞️ Disposable Cam</span>
+      <span class="pill-chip" onclick="setFilter('f-vhs', this)">📼 VHS 2001</span>
+      <span class="pill-chip" onclick="setFilter('f-cyberlime', this)">🧪 Cyber Lime</span>
+      <span class="pill-chip" onclick="setFilter('f-nokia', this)">📱 Nokia Blue</span>
+      <span class="pill-chip" onclick="setFilter('f-matrix', this)">📟 Matrix Green</span>
+      <span class="pill-chip" onclick="setFilter('f-paparazzi', this)">⚡ Paparazzi B&W</span>
+      <span class="pill-chip" onclick="setFilter('f-normal', this)">🚫 Clean Lens</span>
+    </div>
+    <div class="ribbon-scroll" id="tab-lenses" style="display:none;">
+      <span class="pill-chip active" onclick="setLens('none', this)">👁️ None</span>
+      <span class="pill-chip" onclick="setLens('puppy', this)">🐶 Cute Puppy</span>
+      <span class="pill-chip" onclick="setLens('bunny', this)">🐰 Bunny Ears</span>
+      <span class="pill-chip" onclick="setLens('butterflies', this)">🦋 Butterfly Crown</span>
+      <span class="pill-chip" onclick="setLens('angel', this)">😇 Halo & Wings</span>
+      <span class="pill-chip" onclick="setLens('shades', this)">🕶️ Cyber Shades</span>
+      <span class="pill-chip" onclick="setLens('alien', this)">👽 Y2K Alien</span>
+      <span class="pill-chip" onclick="setLens('clown', this)">🤡 Silly Clown</span>
+      <span class="pill-chip" onclick="setLens('sparkles', this)">✨ Glitter Border</span>
+      <span class="pill-chip" onclick="setLens('magazine', this)">📰 Teen Magazine</span>
+    </div>
+    <div class="ribbon-scroll" id="tab-lighting" style="display:none;">
+      <span class="pill-chip active" onclick="setLighting('light-flash2003', this)">⚡ 2003 Digicam Flash</span>
+      <span class="pill-chip" onclick="setLighting('light-angel', this)">🤍 Soft Angel Halo</span>
+      <span class="pill-chip" onclick="setLighting('light-cyberpink', this)">🩷 Neon Pink/Cyan</span>
+      <span class="pill-chip" onclick="setLighting('light-golden', this)">☀️ Golden Hour Glow</span>
+      <span class="pill-chip" onclick="setLighting('light-prism', this)">🌈 Rainbow Prism</span>
+      <span class="pill-chip" onclick="setLighting('light-none', this)">🌑 Natural Light</span>
+    </div>
     <div class="controls-deck">
       <div class="shutter-row" id="liveControls">
-        <button class="tool-circle" id="flashBtn" onclick="toggleFlash()" title="Flash On/Off">⚡</button>
-        <button class="tool-circle" id="stripModeBtn" onclick="toggleStripMode()" title="4-Shot Photo Booth Strip">🎞️</button>
-        <button class="shutter-btn" onclick="handleShutter()" title="Take Snap">📸</button>
-        <button class="tool-circle" onclick="flipCamera()" title="Flip Front/Back Camera">🔄</button>
-        <button class="tool-circle" onclick="toggleCaption()" title="Add Snap Caption">💬</button>
+        <button class="tool-circle active" id="flashBtn" onclick="toggleFlash()">⚡</button>
+        <button class="tool-circle" id="modeSwitchBtn" onclick="cycleCaptureMode()">🎞️</button>
+        <button class="shutter-btn" id="shutterBtn" onclick="handleShutter()">📸</button>
+        <button class="tool-circle" onclick="flipCamera()">🔄</button>
+        <button class="tool-circle" onclick="toggleCaption()">💬</button>
       </div>
-
       <div class="edit-tools" id="editControls">
-        <div class="sticker-strip">
-          <span onclick="addSticker('🦋')">🦋</span>
-          <span onclick="addSticker('💋')">💋</span>
-          <span onclick="addSticker('🍒')">🍒</span>
-          <span onclick="addSticker('💖')">💖</span>
-          <span onclick="addSticker('✨')">✨</span>
-          <span onclick="addSticker('👑')">👑</span>
-          <span onclick="addSticker('💿')">💿</span>
-          <span onclick="addSticker('🐾')">🐾</span>
-          <span onclick="addSticker('🧸')">🧸</span>
-          <span onclick="addSticker('⚡')">⚡</span>
+        <div class="sub-bar">
+          <span style="font-size:11px; opacity:0.8;">Font:</span>
+          <button class="pill-chip active" onclick="setCaptionFont('\'Comic Neue\', cursive', this)">Comic</button>
+          <button class="pill-chip" onclick="setCaptionFont('\'Pacifico\', cursive', this)">Cursive</button>
+          <button class="pill-chip" onclick="setCaptionFont('\'Fredoka\', sans-serif', this)">Bubble</button>
+          <button class="pill-chip" onclick="setCaptionFont('\'Orbitron\', sans-serif', this)">Cyber</button>
+          <button class="pill-chip" onclick="setCaptionFont('\'Press Start 2P\', monospace', this)">Pixel</button>
+          <button class="pill-chip" onclick="setCaptionFont('\'VT323\', monospace', this)">VCR</button>
         </div>
-
+        <div class="sub-bar">
+          <span style="font-size:11px; opacity:0.8;">Pen:</span>
+          <div class="color-dot active" style="background:#ff1493;" onclick="setPenColor('#ff1493', this)"></div>
+          <div class="color-dot" style="background:#00f0ff;" onclick="setPenColor('#00f0ff', this)"></div>
+          <div class="color-dot" style="background:#ffffff;" onclick="setPenColor('#ffffff', this)"></div>
+          <div class="color-dot" style="background:#ffe600;" onclick="setPenColor('#ffe600', this)"></div>
+          <div class="color-dot" style="background:#39ff14;" onclick="setPenColor('#39ff14', this)"></div>
+          <div class="color-dot" style="background:#bf00ff;" onclick="setPenColor('#bf00ff', this)"></div>
+          <div class="color-dot" style="background:#ff6b00;" onclick="setPenColor('#ff6b00', this)"></div>
+          <div class="color-dot" style="background:#000000;" onclick="setPenColor('#000000', this)"></div>
+          <button class="y2k-btn" id="drawToggleBtn" onclick="toggleDrawMode()">✏️ Draw Off</button>
+        </div>
+        <div class="sub-bar">
+          <button class="y2k-btn pink" onclick="document.getElementById('customStickerInput').click()">+ My Sticker</button>
+          <input type="file" id="customStickerInput" accept="image/*" hidden onchange="uploadCustomSticker(event)" />
+          <span class="sticker-btn" onclick="addEmojiSticker('🦋')">🦋</span>
+          <span class="sticker-btn" onclick="addEmojiSticker('💋')">💋</span>
+          <span class="sticker-btn" onclick="addEmojiSticker('🍒')">🍒</span>
+          <span class="sticker-btn" onclick="addEmojiSticker('💖')">💖</span>
+          <span class="sticker-btn" onclick="addEmojiSticker('✨')">✨</span>
+          <span class="sticker-btn" onclick="addEmojiSticker('👑')">👑</span>
+          <span class="sticker-btn" onclick="addEmojiSticker('💿')">💿</span>
+          <span class="sticker-btn" onclick="addEmojiSticker('🐾')">🐾</span>
+          <span class="sticker-btn" onclick="addEmojiSticker('🧸')">🧸</span>
+        </div>
         <div class="action-row">
           <button class="y2k-btn" onclick="retakePhoto()">↩️ Retake</button>
           <button class="y2k-btn" onclick="toggleCaption()">💬 Caption</button>
-          <button class="y2k-btn" id="drawToggleBtn" onclick="toggleDrawMode()">✏️ Draw</button>
-          <button class="y2k-btn pink" onclick="saveFinalSnap()">💾 Save Snap</button>
+          <button class="y2k-btn pink" onclick="saveFinalSnap()">💾 Save / Share</button>
         </div>
       </div>
     </div>
   </div>
-
-  <!-- Saved Camera Roll Modal -->
+  <div class="modal-bg" id="saveModal">
+    <div class="xp-modal">
+      <div class="titlebar">
+        <span>💾 Save to Phone / Camera Roll</span>
+        <button onclick="closeModal('saveModal')">✖</button>
+      </div>
+      <div style="padding:12px; text-align:center; display:flex; flex-direction:column; gap:10px;">
+        <p style="margin:0; font-size:12px; font-weight:bold;">📱 On iPhone/Android: Tap "Share / Save to Photos" OR press & hold the picture below and tap "Save to Photos"!</p>
+        <img id="finalPreviewImg" style="max-height:52vh; object-fit:contain; border:2px solid #000; border-radius:6px; display:none;" />
+        <video id="finalPreviewVid" controls playsinline loop style="max-height:52vh; border:2px solid #000; border-radius:6px; display:none;"></video>
+        <div style="display:flex; gap:8px; justify-content:center;">
+          <button class="y2k-btn pink" onclick="nativeShareFile()">📲 Share / Save to Photos</button>
+          <a id="directDownloadLink" class="y2k-btn" style="text-decoration:none; background:#0054e3;">⬇️ Download File</a>
+        </div>
+      </div>
+    </div>
+  </div>
   <div class="modal-bg" id="galleryModal">
-    <div class="gallery-box">
+    <div class="xp-modal">
       <div class="titlebar">
         <span>🖼️ My Y2K Camera Roll</span>
-        <button onclick="closeGallery()">✖</button>
+        <button onclick="closeModal('galleryModal')">✖</button>
       </div>
       <div class="gallery-grid" id="galleryGrid"></div>
     </div>
   </div>
-
   <script>
     const video = document.getElementById('videoFeed');
     const canvas = document.getElementById('photoCanvas');
     const ctx = canvas.getContext('2d');
     const stage = document.getElementById('stage');
     const lensLayer = document.getElementById('lensLayer');
-
-    let stream = null;
-    let facingMode = 'user';
-    let currentFilter = 'f-digicam';
-    let currentLens = 'none';
-    let flashEnabled = true;
-    let stripMode = false;
-    let drawMode = false;
-    let isDrawing = false;
-
+    const lightingLayer = document.getElementById('lightingLayer');
+    let stream = null, facingMode = 'user', currentFilter = 'f-digicam', currentLens = 'none', currentLighting = 'light-flash2003';
+    let flashEnabled = true, captureMode = 'photo', isRecording = false, mediaRecorder = null, recordedChunks = [], animFrameId = null;
+    let drawMode = false, isDrawing = false, penColor = '#ff1493', captionFont = "'Comic Neue', cursive", latestBlob = null, latestFilename = 'BLING_CAM.png';
     const now = new Date();
-    const mm = String(now.getMonth() + 1).padStart(2, '0');
-    const dd = String(now.getDate()).padStart(2, '0');
-    document.getElementById('dateStamp').innerText = `'03 ${mm} ${dd}`;
-
+    document.getElementById('dateStamp').innerText = `'03 ${String(now.getMonth() + 1).padStart(2, '0')} ${String(now.getDate()).padStart(2, '0')}`;
     async function startCamera() {
       if (stream) stream.getTracks().forEach(t => t.stop());
       try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: facingMode },
-          audio: false
-        });
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode, width: { ideal: 1280 }, height: { ideal: 1706 } }, audio: true });
         video.srcObject = stream;
         video.classList.toggle('mirrored', facingMode === 'user');
       } catch (err) {
-        alert('Camera permission needed! You can also click "Upload" in the top bar to decorate any photo.');
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode }, audio: false });
+          video.srcObject = stream;
+          video.classList.toggle('mirrored', facingMode === 'user');
+        } catch (e) { alert('Allow camera access to snap, or tap "Upload" at the top!'); }
       }
     }
-
-    function flipCamera() {
-      facingMode = facingMode === 'user' ? 'environment' : 'user';
-      startCamera();
+    function flipCamera() { facingMode = facingMode === 'user' ? 'environment' : 'user'; startCamera(); }
+    function toggleFlash() { flashEnabled = !flashEnabled; document.getElementById('flashBtn').classList.toggle('active', flashEnabled); }
+    function cycleCaptureMode() {
+      const btn = document.getElementById('modeSwitchBtn'), label = document.getElementById('modeLabel'), shutter = document.getElementById('shutterBtn');
+      if (captureMode === 'photo') { captureMode = 'strip'; btn.innerText = '🎥'; label.innerText = '4-SHOT STRIP'; shutter.innerText = '🎞️'; }
+      else if (captureMode === 'strip') { captureMode = 'video'; btn.innerText = '📸'; label.innerText = 'VIDEO MODE'; shutter.innerText = '⏺️'; }
+      else { captureMode = 'photo'; btn.innerText = '🎞️'; label.innerText = 'PHOTO MODE'; shutter.innerText = '📸'; }
     }
-
-    function toggleFlash() {
-      flashEnabled = !flashEnabled;
-      document.getElementById('flashBtn').classList.toggle('active', flashEnabled);
+    function switchStudioTab(tabName, el) {
+      document.querySelectorAll('.studio-tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('tab-filters').style.display = tabName === 'filters' ? 'flex' : 'none';
+      document.getElementById('tab-lenses').style.display = tabName === 'lenses' ? 'flex' : 'none';
+      document.getElementById('tab-lighting').style.display = tabName === 'lighting' ? 'flex' : 'none';
     }
-
-    function toggleStripMode() {
-      stripMode = !stripMode;
-      document.getElementById('stripModeBtn').classList.toggle('active', stripMode);
-      document.getElementById('modeLabel').innerText = stripMode ? '4-SHOT STRIP' : 'SINGLE SNAP';
-    }
-
-    /* Color Filter Switcher */
     function setFilter(filterClass, el) {
       currentFilter = filterClass;
       video.className = (facingMode === 'user' ? 'mirrored ' : '') + filterClass;
-      document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+      document.querySelectorAll('#tab-filters .pill-chip').forEach(c => c.classList.remove('active'));
       el.classList.add('active');
     }
-
-    /* Snapchat-Style AR Lens Switcher */
+    function setLighting(lightClass, el) {
+      currentLighting = lightClass;
+      lightingLayer.className = 'lighting-layer ' + lightClass;
+      document.querySelectorAll('#tab-lighting .pill-chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+    }
     function setLens(lensName, el) {
       currentLens = lensName;
-      document.querySelectorAll('.lens-chip').forEach(c => c.classList.remove('active'));
+      document.querySelectorAll('#tab-lenses .pill-chip').forEach(c => c.classList.remove('active'));
       el.classList.add('active');
       lensLayer.innerHTML = '';
-
-      if (lensName === 'butterflies') {
-        lensLayer.innerHTML = `
-          <div class="lens-butterflies">
-            <span>🦋</span><span style="transform:translateY(-12px)">✨</span><span>🦋</span><span style="transform:translateY(-12px)">💖</span><span>🦋</span>
-          </div>`;
-      } else if (lensName === 'angel') {
-        lensLayer.innerHTML = `
-          <div class="lens-angel">
-            <div class="angel-halo"></div>
-            <div class="angel-wings"><span>🪽</span><span>🪽</span></div>
-            <div></div>
-          </div>`;
-      } else if (lensName === 'shades') {
-        lensLayer.innerHTML = `<div class="lens-shades" id="draggableShades">🕶️</div>`;
-        makeTouchDraggable(document.getElementById('draggableShades'));
-      } else if (lensName === 'sparkles') {
-        lensLayer.innerHTML = `
-          <div class="lens-sparkles">
-            <div style="display:flex; justify-content:space-between;"><span>✨</span><span>💖</span></div>
-            <div style="display:flex; justify-content:space-between;"><span>💎</span><span>✨</span></div>
-          </div>`;
-      } else if (lensName === 'magazine') {
-        lensLayer.innerHTML = `
-          <div class="lens-magazine">
-            <div class="mag-title">BLING BABE</div>
-            <div class="mag-headlines">
-              <span class="mag-pill">SO FETCH! ✨</span>
-              <span class="mag-pill" style="background:#00b4d8; transform:rotate(3deg);">2003 ISSUE</span>
-            </div>
-          </div>`;
-      } else if (lensName === 'scanlines') {
-        lensLayer.innerHTML = `<div class="lens-scanlines"></div>`;
-      }
+      if (lensName === 'puppy') lensLayer.innerHTML = '<div class="drag-lens-item" style="top:18%; left:16%; font-size:64px;">🐶</div><div class="drag-lens-item" style="top:18%; right:16%; font-size:64px; transform:scaleX(-1);">🐶</div><div class="drag-lens-item" style="top:54%; left:43%; font-size:52px;">👅</div>';
+      else if (lensName === 'bunny') lensLayer.innerHTML = '<div class="drag-lens-item" style="top:8%; left:34%; font-size:88px;">🐰</div><div class="drag-lens-item" style="top:52%; left:44%; font-size:44px;">🩷</div>';
+      else if (lensName === 'butterflies') lensLayer.innerHTML = '<div class="drag-lens-item" style="top:12%; left:12%; font-size:46px;">🦋 ✨ 🦋 💖 🦋</div>';
+      else if (lensName === 'angel') lensLayer.innerHTML = '<div class="drag-lens-item" style="top:10%; left:32%; font-size:74px;">😇</div><div class="drag-lens-item" style="top:42%; left:8%; font-size:64px;">🪽</div><div class="drag-lens-item" style="top:42%; right:8%; font-size:64px;">🪽</div>';
+      else if (lensName === 'shades') lensLayer.innerHTML = '<div class="drag-lens-item" style="top:35%; left:33%; font-size:96px;">🕶️</div>';
+      else if (lensName === 'alien') lensLayer.innerHTML = '<div class="drag-lens-item" style="top:26%; left:26%; font-size:120px;">👽</div>';
+      else if (lensName === 'clown') lensLayer.innerHTML = '<div class="drag-lens-item" style="top:12%; left:34%; font-size:78px;">🎩</div><div class="drag-lens-item" style="top:48%; left:44%; font-size:46px;">🔴</div>';
+      else if (lensName === 'sparkles') lensLayer.innerHTML = '<div style="width:100%; height:100%; border:10px solid rgba(255,20,147,0.65); box-shadow:inset 0 0 30px #ff69b4; display:flex; flex-direction:column; justify-content:space-between; padding:38px 16px; font-size:34px;"><div style="display:flex; justify-content:space-between;"><span>✨</span><span>💖</span></div><div style="display:flex; justify-content:space-between;"><span>💎</span><span>✨</span></div></div>';
+      else if (lensName === 'magazine') lensLayer.innerHTML = '<div style="width:100%; height:100%; border:8px solid #ff1493; padding:26px 12px 34px; display:flex; flex-direction:column; justify-content:space-between;"><div style="font-family:Impact,sans-serif; font-size:42px; color:#ff1493; -webkit-text-stroke:1.5px #fff; text-align:center; text-shadow:3px 3px 0 #000;">BLING BABE</div><div style="display:flex; justify-content:space-between; font-size:12px; font-weight:bold;"><span style="background:#ff1493; padding:4px 8px; border-radius:6px; border:1px solid #fff;">SO FETCH! ✨</span><span style="background:#00b4d8; padding:4px 8px; border-radius:6px; border:1px solid #fff;">2003 ISSUE</span></div></div>';
+      document.querySelectorAll('.drag-lens-item').forEach(makeTouchDraggable);
     }
-
-    function triggerFlashEffect() {
+    function triggerFlashBurst() {
       if (!flashEnabled) return;
       const flash = document.getElementById('flashOverlay');
-      flash.style.opacity = '0.95';
+      flash.style.opacity = '0.96';
       setTimeout(() => { flash.style.opacity = '0'; }, 160);
     }
-
     function getCanvasFilterString() {
-      switch (currentFilter) {
-        case 'f-digicam':   return 'contrast(1.22) saturate(1.35) brightness(1.08)';
-        case 'f-barbie':    return 'contrast(1.12) brightness(1.12) saturate(1.55) hue-rotate(-14deg)';
-        case 'f-angel':     return 'contrast(1.05) brightness(1.22) saturate(1.25)';
-        case 'f-nokia':     return 'grayscale(1) sepia(1) hue-rotate(155deg) saturate(3) contrast(1.3)';
-        case 'f-matrix':    return 'grayscale(1) sepia(1) hue-rotate(70deg) saturate(4) contrast(1.4)';
-        case 'f-vhs':       return 'contrast(1.35) saturate(1.6) sepia(0.25)';
-        case 'f-paparazzi': return 'grayscale(1) contrast(1.45) brightness(1.1)';
-        default:            return 'none';
-      }
+      const map = { 'f-digicam': 'contrast(1.2) saturate(1.38) brightness(1.08)', 'f-sony2004': 'contrast(1.26) saturate(1.45) brightness(1.12) sepia(0.12)', 'f-barbie': 'contrast(1.12) brightness(1.14) saturate(1.55) hue-rotate(-15deg)', 'f-angel': 'contrast(1.04) brightness(1.22) saturate(1.25)', 'f-softpeach': 'contrast(1.08) brightness(1.15) saturate(1.35) sepia(0.22) hue-rotate(-8deg)', 'f-y2kblue': 'contrast(1.18) brightness(1.08) saturate(1.3) hue-rotate(15deg)', 'f-nokia': 'grayscale(1) sepia(1) hue-rotate(155deg) saturate(3.2) contrast(1.3)', 'f-matrix': 'grayscale(1) sepia(1) hue-rotate(70deg) saturate(4) contrast(1.4)', 'f-vhs': 'contrast(1.35) saturate(1.6) sepia(0.28)', 'f-disposable': 'contrast(1.28) saturate(1.35) sepia(0.24) brightness(1.05)', 'f-bratz': 'contrast(1.25) saturate(1.75) brightness(1.08) hue-rotate(-10deg)', 'f-cyberlime': 'contrast(1.2) saturate(1.5) hue-rotate(55deg)', 'f-lavender': 'contrast(1.1) brightness(1.15) saturate(1.4) hue-rotate(235deg)', 'f-sunset': 'contrast(1.22) saturate(1.65) sepia(0.32) hue-rotate(-18deg)', 'f-paparazzi': 'grayscale(1) contrast(1.5) brightness(1.12)' };
+      return map[currentFilter] || 'none';
     }
-
+    function applyLightingToCanvas(w, h) {
+      if (currentLighting === 'light-none') return;
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      if (currentLighting === 'light-flash2003') {
+        const g = ctx.createRadialGradient(w * 0.5, h * 0.42, 10, w * 0.5, h * 0.5, w * 0.75);
+        g.addColorStop(0, 'rgba(255,255,255,0.35)');
+        g.addColorStop(1, 'rgba(255,240,210,0.05)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+      } else if (currentLighting === 'light-golden') { ctx.fillStyle = 'rgba(255, 175, 70, 0.25)'; ctx.fillRect(0, 0, w, h); }
+      else if (currentLighting === 'light-cyberpink') {
+        const g = ctx.createLinearGradient(0, 0, w, h);
+        g.addColorStop(0, 'rgba(255, 20, 147, 0.32)');
+        g.addColorStop(1, 'rgba(0, 240, 255, 0.32)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+      } else if (currentLighting === 'light-angel') { ctx.fillStyle = 'rgba(220, 240, 255, 0.28)'; ctx.fillRect(0, 0, w, h); }
+      else if (currentLighting === 'light-prism') {
+        const g = ctx.createLinearGradient(0, 0, w, h);
+        g.addColorStop(0, 'rgba(255,0,128,0.2)');
+        g.addColorStop(0.5, 'rgba(255,255,0,0.18)');
+        g.addColorStop(1, 'rgba(0,255,255,0.22)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+      }
+      ctx.restore();
+    }
     async function handleShutter() {
-      if (stripMode) {
-        await captureFourStrip();
-      } else {
-        triggerFlashEffect();
-        captureSingleFrame();
-      }
+      if (captureMode === 'photo') { triggerFlashBurst(); captureSinglePhoto(); }
+      else if (captureMode === 'strip') { await captureFourStrip(); }
+      else if (captureMode === 'video') { toggleVideoRecording(); }
     }
-
-    function captureSingleFrame() {
-      canvas.width = video.videoWidth || 600;
-      canvas.height = video.videoHeight || 800;
-
+    function captureSinglePhoto() {
+      canvas.width = video.videoWidth || 720;
+      canvas.height = video.videoHeight || 960;
       ctx.save();
       ctx.filter = getCanvasFilterString();
-      if (facingMode === 'user') {
-        ctx.translate(canvas.width, 0);
-        ctx.scale(-1, 1);
-      }
+      if (facingMode === 'user') { ctx.translate(canvas.width, 0); ctx.scale(-1, 1); }
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
       ctx.restore();
-
+      applyLightingToCanvas(canvas.width, canvas.height);
       enterEditMode();
     }
-
     async function captureFourStrip() {
-      const w = video.videoWidth || 600;
-      const h = video.videoHeight || 800;
-      canvas.width = w;
-      canvas.height = h * 2;
-
-      const halfW = w / 2;
-      const halfH = h;
-      const coords = [[0, 0], [halfW, 0], [0, halfH], [halfW, halfH]];
-
+      const w = video.videoWidth || 600, h = video.videoHeight || 800;
+      canvas.width = w; canvas.height = h * 2;
+      const halfW = w / 2, halfH = h, coords = [[0, 0], [halfW, 0], [0, halfH], [halfW, halfH]];
       ctx.fillStyle = '#ff1493';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-
       for (let i = 0; i < 4; i++) {
-        triggerFlashEffect();
+        triggerFlashBurst();
         ctx.save();
         ctx.filter = getCanvasFilterString();
         const [x, y] = coords[i];
-        if (facingMode === 'user') {
-          ctx.translate(x + halfW, y);
-          ctx.scale(-1, 1);
-          ctx.drawImage(video, 10, 10, halfW - 20, halfH - 20);
-        } else {
-          ctx.drawImage(video, x + 10, y + 10, halfW - 20, halfH - 20);
-        }
+        if (facingMode === 'user') { ctx.translate(x + halfW, y); ctx.scale(-1, 1); ctx.drawImage(video, 10, 10, halfW - 20, halfH - 20); }
+        else { ctx.drawImage(video, x + 10, y + 10, halfW - 20, halfH - 20); }
         ctx.restore();
-        if (i < 3) await new Promise(r => setTimeout(r, 650));
+        if (i < 3) await new Promise(r => setTimeout(r, 600));
       }
-
+      applyLightingToCanvas(canvas.width, canvas.height);
       enterEditMode();
     }
-
-    function uploadBackgroundPhoto() {
-      document.getElementById('bgUploadInput').click();
+    function toggleVideoRecording() {
+      const shutter = document.getElementById('shutterBtn'), hudStatus = document.getElementById('hudStatus');
+      if (!isRecording) {
+        isRecording = true;
+        shutter.classList.add('recording');
+        shutter.innerText = '⏹️';
+        hudStatus.innerText = '● REC VIDEO';
+        canvas.width = video.videoWidth || 600;
+        canvas.height = video.videoHeight || 800;
+        const renderLoop = () => {
+          if (!isRecording) return;
+          ctx.save();
+          ctx.filter = getCanvasFilterString();
+          if (facingMode === 'user') { ctx.translate(canvas.width, 0); ctx.scale(-1, 1); }
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          ctx.restore();
+          applyLightingToCanvas(canvas.width, canvas.height);
+          bakeOverlaysOntoCanvas();
+          animFrameId = requestAnimationFrame(renderLoop);
+        };
+        renderLoop();
+        const canvasStream = canvas.captureStream(30);
+        if (stream && stream.getAudioTracks().length > 0) canvasStream.addTrack(stream.getAudioTracks()[0]);
+        recordedChunks = [];
+        const mime = MediaRecorder.isTypeSupported('video/mp4') ? 'video/mp4' : 'video/webm';
+        mediaRecorder = new MediaRecorder(canvasStream, { mimeType: mime });
+        mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recordedChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          const ext = mime.includes('mp4') ? 'mp4' : 'webm';
+          latestBlob = new Blob(recordedChunks, { type: mime });
+          latestFilename = 'BLING_VIDEO_' + Date.now() + '.' + ext;
+          const url = URL.createObjectURL(latestBlob);
+          document.getElementById('finalPreviewImg').style.display = 'none';
+          const vidEl = document.getElementById('finalPreviewVid');
+          vidEl.style.display = 'block';
+          vidEl.src = url;
+          document.getElementById('directDownloadLink').href = url;
+          document.getElementById('directDownloadLink').download = latestFilename;
+          document.getElementById('saveModal').classList.add('open');
+        };
+        mediaRecorder.start();
+      } else {
+        isRecording = false;
+        cancelAnimationFrame(animFrameId);
+        shutter.classList.remove('recording');
+        shutter.innerText = '⏺️';
+        hudStatus.innerText = '● DIGICAM HQ';
+        mediaRecorder.stop();
+      }
     }
-
     function loadUploadedPhoto(e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -802,11 +433,11 @@
         canvas.height = img.height;
         ctx.filter = getCanvasFilterString();
         ctx.drawImage(img, 0, 0);
+        applyLightingToCanvas(canvas.width, canvas.height);
         enterEditMode();
       };
       img.src = URL.createObjectURL(file);
     }
-
     function enterEditMode() {
       drawMode = false;
       video.style.display = 'none';
@@ -814,10 +445,10 @@
       document.getElementById('liveControls').style.display = 'none';
       document.getElementById('editControls').style.display = 'flex';
     }
-
     function retakePhoto() {
       drawMode = false;
-      document.getElementById('drawToggleBtn').classList.remove('active');
+      document.getElementById('drawToggleBtn').innerText = '✏️ Draw Off';
+      document.getElementById('drawToggleBtn').classList.remove('pink');
       canvas.style.display = 'none';
       video.style.display = 'block';
       document.getElementById('editControls').style.display = 'none';
@@ -827,23 +458,52 @@
       cap.style.display = 'none';
       cap.value = '';
     }
-
     function toggleCaption() {
       const cap = document.getElementById('snapCaption');
+      cap.style.fontFamily = captionFont;
       cap.style.display = cap.style.display === 'block' ? 'none' : 'block';
       if (cap.style.display === 'block') cap.focus();
     }
-
-    function addSticker(emoji) {
+    function setCaptionFont(fontStr, el) {
+      captionFont = fontStr;
+      document.getElementById('snapCaption').style.fontFamily = fontStr;
+      el.parentElement.querySelectorAll('.pill-chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+    }
+    function setPenColor(hex, el) {
+      penColor = hex;
+      document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+      el.classList.add('active');
+    }
+    function toggleDrawMode() {
+      drawMode = !drawMode;
+      const btn = document.getElementById('drawToggleBtn');
+      btn.innerText = drawMode ? '✏️ Drawing ON' : '✏️ Draw Off';
+      btn.classList.toggle('pink', drawMode);
+    }
+    function addEmojiSticker(emoji) {
       const s = document.createElement('div');
       s.className = 'placed-sticker';
+      s.style.fontSize = '46px';
       s.innerText = emoji;
       s.style.left = '42%';
       s.style.top = '38%';
       makeTouchDraggable(s);
       stage.appendChild(s);
     }
-
+    function uploadCustomSticker(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const s = document.createElement('div');
+      s.className = 'placed-sticker';
+      s.style.left = '38%';
+      s.style.top = '35%';
+      const img = document.createElement('img');
+      img.src = URL.createObjectURL(file);
+      s.appendChild(img);
+      makeTouchDraggable(s);
+      stage.appendChild(s);
+    }
     function makeTouchDraggable(el) {
       let startX = 0, startY = 0;
       const onDown = (e) => {
@@ -851,13 +511,11 @@
         const pt = e.touches ? e.touches[0] : e;
         startX = pt.clientX - el.offsetLeft;
         startY = pt.clientY - el.offsetTop;
-
         const onMove = (ev) => {
           const mPt = ev.touches ? ev.touches[0] : ev;
           el.style.left = (mPt.clientX - startX) + 'px';
           el.style.top = (mPt.clientY - startY) + 'px';
-          el.style.marginTop = '0px';
-          el.style.position = 'absolute';
+          el.style.right = 'auto';
         };
         const onUp = () => {
           window.removeEventListener('mousemove', onMove);
@@ -873,198 +531,145 @@
       el.addEventListener('mousedown', onDown);
       el.addEventListener('touchstart', onDown);
     }
-
-    function toggleDrawMode() {
-      drawMode = !drawMode;
-      document.getElementById('drawToggleBtn').classList.toggle('active', drawMode);
-    }
-
     canvas.addEventListener('pointerdown', (e) => {
       if (!drawMode) return;
       isDrawing = true;
       const rect = canvas.getBoundingClientRect();
-      const scaleX = canvas.width / rect.width;
-      const scaleY = canvas.height / rect.height;
       ctx.beginPath();
-      ctx.moveTo((e.clientX - rect.left) * scaleX, (e.clientY - rect.top) * scaleY);
+      ctx.moveTo((e.clientX - rect.left) * (canvas.width / rect.width), (e.clientY - rect.top) * (canvas.height / rect.height));
     });
-
     canvas.addEventListener('pointermove', (e) => {
       if (!isDrawing || !drawMode) return;
       const rect = canvas.getBoundingClientRect();
-      const scaleX = canvas.width / rect.width;
-      const scaleY = canvas.height / rect.height;
-      ctx.strokeStyle = '#ff1493';
-      ctx.shadowColor = '#00f0ff';
-      ctx.shadowBlur = 12;
+      ctx.strokeStyle = penColor;
+      ctx.shadowColor = penColor;
+      ctx.shadowBlur = 10;
       ctx.lineWidth = Math.max(6, canvas.width * 0.012);
       ctx.lineCap = 'round';
-      ctx.lineTo((e.clientX - rect.left) * scaleX, (e.clientY - rect.top) * scaleY);
+      ctx.lineTo((e.clientX - rect.left) * (canvas.width / rect.width), (e.clientY - rect.top) * (canvas.height / rect.height));
       ctx.stroke();
     });
-
     window.addEventListener('pointerup', () => { isDrawing = false; });
-
-    /* Bake Active Lens, Stickers, Date Stamp & Caption onto Final PNG */
-    function bakeActiveLens(scaleX, scaleY) {
-      const w = canvas.width;
-      const h = canvas.height;
-      ctx.save();
-
-      if (currentLens === 'butterflies') {
-        const items = ['🦋', '✨', '🦋', '💖', '🦋'];
-        ctx.font = `${Math.round(42 * scaleX)}px sans-serif`;
-        ctx.textAlign = 'center';
-        items.forEach((em, idx) => {
-          ctx.fillText(em, (w / 6) * (idx + 1), 65 * scaleY);
-        });
-      } else if (currentLens === 'angel') {
-        ctx.strokeStyle = '#fff7ae';
-        ctx.lineWidth = 6 * scaleX;
-        ctx.shadowColor = '#ffd700';
-        ctx.shadowBlur = 15;
-        ctx.beginPath();
-        ctx.ellipse(w / 2, 55 * scaleY, 75 * scaleX, 18 * scaleY, 0, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.font = `${Math.round(56 * scaleX)}px sans-serif`;
+    function bakeOverlaysOntoCanvas() {
+      const rect = stage.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width, scaleY = canvas.height / rect.height;
+      document.querySelectorAll('.drag-lens-item').forEach(item => {
+        const iRect = item.getBoundingClientRect();
+        const fontSize = parseFloat(window.getComputedStyle(item).fontSize) * scaleX;
+        ctx.font = Math.round(fontSize) + 'px sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText('🪽', 18 * scaleX, h * 0.45);
-        ctx.textAlign = 'right';
-        ctx.fillText('🪽', w - 18 * scaleX, h * 0.45);
-      } else if (currentLens === 'shades') {
-        const shades = document.getElementById('draggableShades');
-        if (shades) {
-          const rect = stage.getBoundingClientRect();
-          const sRect = shades.getBoundingClientRect();
-          const x = (sRect.left - rect.left + sRect.width / 2) * scaleX;
-          const y = (sRect.top - rect.top + sRect.height * 0.78) * scaleY;
-          ctx.font = `${Math.round(86 * scaleX)}px sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.fillText('🕶️', x, y);
-        }
-      } else if (currentLens === 'sparkles') {
-        ctx.strokeStyle = 'rgba(255, 20, 147, 0.7)';
+        ctx.fillText(item.innerText, (iRect.left - rect.left) * scaleX, (iRect.top - rect.top + iRect.height * 0.8) * scaleY);
+      });
+      if (currentLens === 'sparkles') {
+        ctx.strokeStyle = 'rgba(255, 20, 147, 0.75)';
         ctx.lineWidth = 18 * scaleX;
-        ctx.strokeRect(0, 0, w, h);
-        ctx.font = `${Math.round(34 * scaleX)}px sans-serif`;
-        ctx.fillText('✨', 25 * scaleX, 65 * scaleY);
-        ctx.fillText('💖', w - 55 * scaleX, 65 * scaleY);
-        ctx.fillText('💎', 25 * scaleX, h - 45 * scaleY);
-        ctx.fillText('✨', w - 55 * scaleX, h - 45 * scaleY);
+        ctx.strokeRect(0, 0, canvas.width, canvas.height);
       } else if (currentLens === 'magazine') {
         ctx.strokeStyle = '#ff1493';
         ctx.lineWidth = 16 * scaleX;
-        ctx.strokeRect(0, 0, w, h);
+        ctx.strokeRect(0, 0, canvas.width, canvas.height);
         ctx.fillStyle = '#ff1493';
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 3 * scaleX;
-        ctx.font = `bold ${Math.round(46 * scaleX)}px Impact, sans-serif`;
+        ctx.font = 'bold ' + Math.round(46 * scaleX) + 'px Impact, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('BLING BABE', w / 2, 68 * scaleY);
-        ctx.strokeText('BLING BABE', w / 2, 68 * scaleY);
-      } else if (currentLens === 'scanlines') {
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
-        for (let y = 0; y < h; y += 6) {
-          ctx.fillRect(0, y, w, 2);
-        }
+        ctx.fillText('BLING BABE', canvas.width / 2, 68 * scaleY);
       }
-
-      ctx.restore();
-    }
-
-    function saveFinalSnap() {
-      const rect = stage.getBoundingClientRect();
-      const scaleX = canvas.width / rect.width;
-      const scaleY = canvas.height / rect.height;
-
-      bakeActiveLens(scaleX, scaleY);
-
-      // Bake Stickers
       document.querySelectorAll('.placed-sticker').forEach(s => {
         const sRect = s.getBoundingClientRect();
-        const x = (sRect.left - rect.left + sRect.width / 2) * scaleX;
-        const y = (sRect.top - rect.top + sRect.height * 0.8) * scaleY;
-        ctx.font = `${Math.round(44 * scaleX)}px sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.fillText(s.innerText, x, y);
+        const img = s.querySelector('img');
+        if (img) ctx.drawImage(img, (sRect.left - rect.left) * scaleX, (sRect.top - rect.top) * scaleY, sRect.width * scaleX, sRect.height * scaleY);
+        else {
+          ctx.font = Math.round(46 * scaleX) + 'px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(s.innerText, (sRect.left - rect.left + sRect.width / 2) * scaleX, (sRect.top - rect.top + sRect.height * 0.8) * scaleY);
+        }
       });
-
-      // Bake Snapchat Caption
       const cap = document.getElementById('snapCaption');
       if (cap.style.display === 'block' && cap.value.trim() !== '') {
         const cRect = cap.getBoundingClientRect();
-        const yPos = (cRect.top - rect.top) * scaleY;
-        const boxH = cRect.height * scaleY;
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.68)';
+        const yPos = (cRect.top - rect.top) * scaleY, boxH = cRect.height * scaleY;
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
         ctx.fillRect(0, yPos, canvas.width, boxH);
         ctx.fillStyle = '#ffffff';
-        ctx.font = `bold ${Math.round(18 * scaleX)}px "Comic Neue", cursive, sans-serif`;
+        ctx.font = 'bold ' + Math.round(19 * scaleX) + 'px ' + captionFont;
         ctx.textAlign = 'center';
         ctx.fillText(cap.value, canvas.width / 2, yPos + boxH * 0.68);
       }
-
-      // Bake '03 Digicam Date Stamp
       ctx.fillStyle = '#ffae00';
-      ctx.font = `bold ${Math.round(22 * scaleX)}px monospace`;
+      ctx.font = 'bold ' + Math.round(22 * scaleX) + 'px monospace';
       ctx.textAlign = 'right';
       ctx.fillText(document.getElementById('dateStamp').innerText, canvas.width - 16 * scaleX, canvas.height - 16 * scaleY);
-
-      const dataUrl = canvas.toDataURL('image/png');
-      saveToRoll(dataUrl);
-
-      const link = document.createElement('a');
-      link.download = `BLING_CAM_${Date.now()}.png`;
-      link.href = dataUrl;
-      link.click();
     }
-
-    function saveToRoll(dataUrl) {
+    function saveFinalSnap() {
+      bakeOverlaysOntoCanvas();
+      const dataUrl = canvas.toDataURL('image/png');
+      latestFilename = 'BLING_CAM_' + Date.now() + '.png';
       try {
-        const roll = JSON.parse(localStorage.getItem('bling_cam_roll') || '[]');
+        const roll = JSON.parse(window.localStorage.getItem('bling_cam_roll') || '[]');
         roll.unshift(dataUrl);
-        if (roll.length > 12) roll.pop();
-        localStorage.setItem('bling_cam_roll', JSON.stringify(roll));
+        if (roll.length > 10) roll.pop();
+        window.localStorage.setItem('bling_cam_roll', JSON.stringify(roll));
         updateRollCount();
       } catch (e) {}
+      canvas.toBlob((blob) => {
+        latestBlob = blob;
+        const objUrl = URL.createObjectURL(blob);
+        document.getElementById('finalPreviewVid').style.display = 'none';
+        const imgEl = document.getElementById('finalPreviewImg');
+        imgEl.style.display = 'block';
+        imgEl.src = dataUrl;
+        const dl = document.getElementById('directDownloadLink');
+        dl.href = objUrl;
+        dl.download = latestFilename;
+        document.getElementById('saveModal').classList.add('open');
+      }, 'image/png');
     }
-
+    async function nativeShareFile() {
+      if (!latestBlob) return;
+      const file = new File([latestBlob], latestFilename, { type: latestBlob.type });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: 'Bling Cam Snap' }); } catch (e) {}
+      } else { document.getElementById('directDownloadLink').click(); }
+    }
     function updateRollCount() {
-      const roll = JSON.parse(localStorage.getItem('bling_cam_roll') || '[]');
+      const roll = JSON.parse(window.localStorage.getItem('bling_cam_roll') || '[]');
       document.getElementById('rollCount').innerText = roll.length;
     }
-
     function openGallery() {
       const grid = document.getElementById('galleryGrid');
-      const roll = JSON.parse(localStorage.getItem('bling_cam_roll') || '[]');
+      const roll = JSON.parse(window.localStorage.getItem('bling_cam_roll') || '[]');
       grid.innerHTML = roll.length ? '' : '<p style="grid-column:span 2; text-align:center;">No snaps saved yet!</p>';
       roll.forEach((src, idx) => {
         const card = document.createElement('div');
         card.className = 'gallery-card';
-        card.innerHTML = `
-          <img src="${src}" />
-          <div style="margin-top:4px; display:flex; justify-content:space-between;">
-            <a href="${src}" download="bling_snap_${idx}.png" style="font-size:11px;">💾 Download</a>
-            <button onclick="deleteSnap(${idx})" style="font-size:11px; border:none; background:none; color:red; cursor:pointer;">✖</button>
-          </div>
-        `;
+        const img = document.createElement('img');
+        img.src = src;
+        const bar = document.createElement('div');
+        bar.style.cssText = 'margin-top:4px; display:flex; justify-content:space-between;';
+        const dl = document.createElement('a');
+        dl.href = src;
+        dl.download = 'bling_snap_' + idx + '.png';
+        dl.style.fontSize = '11px';
+        dl.innerText = '💾 Save';
+        const del = document.createElement('button');
+        del.style.cssText = 'font-size:11px; border:none; background:none; color:red; cursor:pointer;';
+        del.innerText = '✖';
+        del.onclick = () => deleteSnap(idx);
+        bar.appendChild(dl);
+        bar.appendChild(del);
+        card.appendChild(img);
+        card.appendChild(bar);
         grid.appendChild(card);
       });
       document.getElementById('galleryModal').classList.add('open');
     }
-
     function deleteSnap(idx) {
-      const roll = JSON.parse(localStorage.getItem('bling_cam_roll') || '[]');
+      const roll = JSON.parse(window.localStorage.getItem('bling_cam_roll') || '[]');
       roll.splice(idx, 1);
-      localStorage.setItem('bling_cam_roll', JSON.stringify(roll));
+      window.localStorage.setItem('bling_cam_roll', JSON.stringify(roll));
       updateRollCount();
       openGallery();
     }
-
-    function closeGallery() {
-      document.getElementById('galleryModal').classList.remove('open');
-    }
-
-    document.getElementById('flashBtn').classList.add('active');
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
     updateRollCount();
     startCamera();
   </script>
