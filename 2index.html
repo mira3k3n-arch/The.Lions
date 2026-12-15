@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#ff1493" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Bling Cam" />
+  <title>BLING_CAM.EXE // Y2K Snap & Purikura Booth</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --pink: #ff1493;
+      --cyan: #00f0ff;
+      --xp-gray: #ece9d8;
+      --xp-blue: linear-gradient(90deg, #ff007f, #7928ca, #0070f3);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top left, #ff71ce, #b967ff, #01cdfe);
+      font-family: 'Tahoma', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      color: #fff;
+    }
+
+    .cam-window {
+      width: 100%;
+      max-width: 480px;
+      background: #141122;
+      border-top: 3px solid #fff;
+      border-left: 3px solid #fff;
+      border-right: 3px solid #333;
+      border-bottom: 3px solid #333;
+      border-radius: 12px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65), 0 0 25px rgba(255, 20, 147, 0.6);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .titlebar {
+      background: var(--xp-blue);
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: bold;
+      font-size: 13px;
+      border-bottom: 2px solid #000;
+      text-shadow: 1px 1px 2px #000;
+    }
+
+    .y2k-btn {
+      background: linear-gradient(180deg, rgba(255,255,255,0.35), rgba(255,255,255,0.1));
+      border-top: 2px solid #fff;
+      border-left: 2px solid #fff;
+      border-right: 2px solid #222;
+      border-bottom: 2px solid #222;
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      text-shadow: 1px 1px 1px #000;
+    }
+
+    .y2k-btn:active {
+      transform: translateY(1px);
+    }
+
+    .y2k-btn.pink {
+      background: linear-gradient(180deg, #ff5db1, #ef017c);
+      border-radius: 20px;
+    }
+
+    /* Viewfinder Container */
+    .viewfinder-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      background: #000;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    video, #photoCanvas {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .mirrored {
+      transform: scaleX(-1);
+    }
+
+    /* Live Lens Overlays (Snapchat Style) */
+    .lens-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    /* Lens: Butterfly Crown */
+    .lens-butterflies {
+      width: 100%;
+      padding-top: 38px;
+      display: flex;
+      justify-content: space-around;
+      font-size: 38px;
+      filter: drop-shadow(0 0 8px #ff1493);
+      animation: floatY 2.5s ease-in-out infinite;
+    }
+
+    @keyframes floatY {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    /* Lens: Cyber Angel Halo */
+    .lens-angel {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 36px 14px;
+    }
+    .angel-halo {
+      width: 150px;
+      height: 36px;
+      border: 5px solid #fff7ae;
+      border-radius: 50%;
+      box-shadow: 0 0 18px #ffd700, inset 0 0 10px #ffd700;
+    }
+    .angel-wings {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      font-size: 56px;
+      filter: drop-shadow(0 0 12px #fff);
+    }
+
+    /* Lens: Y2K Cyber Visor Shades (Draggable on screen!) */
+    .lens-shades {
+      pointer-events: auto;
+      cursor: grab;
+      margin-top: 36%;
+      font-size: 86px;
+      filter: drop-shadow(0 4px 12px rgba(0, 240, 255, 0.85));
+      touch-action: none;
+    }
+
+    /* Lens: Kawaii Sparkle Frame */
+    .lens-sparkles {
+      width: 100%;
+      height: 100%;
+      border: 10px solid rgba(255, 20, 147, 0.55);
+      box-shadow: inset 0 0 35px rgba(255, 105, 180, 0.8);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 40px 18px;
+      font-size: 32px;
+    }
+
+    /* Lens: VHS CRT Scanlines */
+    .lens-scanlines {
+      width: 100%;
+      height: 100%;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0) 0px,
+        rgba(0, 0, 0, 0) 2px,
+        rgba(0, 0, 0, 0.32) 3px,
+        rgba(0, 0, 0, 0.32) 4px
+      );
+      box-shadow: inset 0 0 50px rgba(0,0,0,0.65);
+    }
+
+    /* Lens: Y2K Teen Magazine Cover */
+    .lens-magazine {
+      width: 100%;
+      height: 100%;
+      border: 8px solid #ff1493;
+      padding: 28px 12px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .mag-title {
+      font-family: 'Impact', sans-serif;
+      font-size: 42px;
+      letter-spacing: 2px;
+      color: #ff1493;
+      -webkit-text-stroke: 1.5px #fff;
+      text-align: center;
+      text-shadow: 3px 3px 0 #000;
+    }
+    .mag-headlines {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      font-size: 13px;
+      font-weight: bold;
+      text-shadow: 1px 1px 2px #000;
+    }
+    .mag-pill {
+      background: #ff1493;
+      color: #fff;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid #fff;
+      transform: rotate(-3deg);
+    }
+
+    /* Y2K Digicam Overlay HUD */
+    .cam-hud {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-family: 'VT323', monospace;
+      z-index: 8;
+    }
+
+    .hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 18px;
+      text-shadow: 1px 1px 2px #000;
+    }
+
+    .rec-badge {
+      color: #ff2a5f;
+      animation: blink 1.2s infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0.3; }
+    }
+
+    .hud-date {
+      color: #ffae00;
+      font-size: 20px;
+      text-align: right;
+      text-shadow: 1px 1px 2px #000;
+    }
+
+    .flash-overlay {
+      position: absolute;
+      inset: 0;
+      background: #fff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 30;
+      transition: opacity 0.15s ease-out;
+    }
+
+    /* Snapchat Style Caption Bar */
+    .snap-caption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 52%;
+      background: rgba(0, 0, 0, 0.68);
+      color: #fff;
+      padding: 8px 12px;
+      text-align: center;
+      font-family: 'Comic Neue', cursive;
+      font-size: 18px;
+      border: none;
+      outline: none;
+      z-index: 15;
+      display: none;
+    }
+
+    /* Draggable Stickers */
+    .placed-sticker {
+      position: absolute;
+      font-size: 44px;
+      cursor: grab;
+      z-index: 16;
+      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.6));
+      touch-action: none;
+    }
+
+    /* Dual Filter & Lens Ribbons */
+    .ribbon-wrap {
+      background: #1d1830;
+      border-top: 1px solid rgba(255,255,255,0.15);
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .filter-bar::-webkit-scrollbar { display: none; }
+
+    .filter-chip {
+      padding: 5px 11px;
+      border-radius: 14px;
+      font-size: 11px;
+      font-weight: bold;
+      background: rgba(255,255,255,0.12);
+      white-space: nowrap;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .filter-chip.active {
+      background: var(--pink);
+      border-color: #fff;
+      box-shadow: 0 0 10px rgba(255, 20, 147, 0.7);
+    }
+
+    .lens-chip {
+      padding: 5px 11px;
+      border-radius: 14px;
+      font-size: 11px;
+      font-weight: bold;
+      background: rgba(0, 240, 255, 0.14);
+      white-space: nowrap;
+      cursor: pointer;
+      border: 1px solid rgba(0, 240, 255, 0.35);
+    }
+
+    .lens-chip.active {
+      background: #00b4d8;
+      color: #000;
+      border-color: #fff;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.8);
+    }
+
+    /* Bottom Shutter & Edit Deck */
+    .controls-deck {
+      padding: 12px;
+      background: #141122;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .shutter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+    }
+
+    .shutter-btn {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ff5db1 30%, #ff1493 100%);
+      border: 4px solid #fff;
+      box-shadow: 0 0 18px rgba(255, 20, 147, 0.85);
+      cursor: pointer;
+      font-size: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s;
+    }
+
+    .shutter-btn:active {
+      transform: scale(0.92);
+    }
+
+    .tool-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.35);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tool-circle.active {
+      background: var(--pink);
+      border-color: #fff;
+    }
+
+    .edit-tools {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sticker-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 0;
+      font-size: 26px;
+    }
+
+    .sticker-strip span {
+      cursor: pointer;
+      background: rgba(255,255,255,0.1);
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 8px;
+      justify-content: space-between;
+    }
+
+    /* Saved Gallery Modal */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 14px;
+    }
+
+    .modal-bg.open {
+      display: flex;
+    }
+
+    .gallery-box {
+      width: 100%;
+      max-width: 460px;
+      max-height: 82vh;
+      background: var(--xp-gray);
+      color: #000;
+      border: 3px solid #0054e3;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .gallery-grid {
+      padding: 12px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      overflow-y: auto;
+    }
+
+    .gallery-card {
+      background: #fff;
+      padding: 5px;
+      border: 1px solid #999;
+      border-radius: 4px;
+      text-align: center;
+    }
+
+    .gallery-card img {
+      width: 100%;
+      border-radius: 3px;
+      display: block;
+    }
+
+    /* 8 CSS Live Color & Texture Filters */
+    .f-normal    { filter: none; }
+    .f-digicam   { filter: contrast(1.22) saturate(1.35) brightness(1.08); }
+    .f-barbie    { filter: contrast(1.12) brightness(1.12) saturate(1.55) hue-rotate(-14deg); }
+    .f-angel     { filter: contrast(1.05) brightness(1.22) saturate(1.25) blur(0.3px); }
+    .f-nokia     { filter: grayscale(1) sepia(1) hue-rotate(155deg) saturate(3) contrast(1.3); }
+    .f-matrix    { filter: grayscale(1) sepia(1) hue-rotate(70deg) saturate(4) contrast(1.4); }
+    .f-vhs       { filter: contrast(1.35) saturate(1.6) sepia(0.25); }
+    .f-paparazzi { filter: grayscale(1) contrast(1.45) brightness(1.1); }
+  </style>
+</head>
+<body>
+
+  <div class="cam-window">
+    <div class="titlebar">
+      <span>📸 BLING_CAM.EXE</span>
+      <div style="display:flex; gap:6px;">
+        <button class="y2k-btn" onclick="openGallery()">🖼️ Roll (<span id="rollCount">0</span>)</button>
+        <button class="y2k-btn" onclick="uploadBackgroundPhoto()">📂 Upload</button>
+        <input type="file" id="bgUploadInput" accept="image/*" hidden onchange="loadUploadedPhoto(event)" />
+      </div>
+    </div>
+
+    <!-- Main Camera / Canvas Stage -->
+    <div class="viewfinder-wrap" id="stage">
+      <div class="flash-overlay" id="flashOverlay"></div>
+
+      <video id="videoFeed" autoplay playsinline muted class="mirrored f-digicam"></video>
+      <canvas id="photoCanvas" style="display:none;"></canvas>
+
+      <!-- Live Snapchat-Style AR Lens Overlay -->
+      <div class="lens-layer" id="lensLayer"></div>
+
+      <!-- Y2K Digicam Date & Status Stamp -->
+      <div class="cam-hud">
+        <div class="hud-top">
+          <span class="rec-badge">● Y2K CAM</span>
+          <span id="modeLabel">SINGLE SNAP</span>
+        </div>
+        <div class="hud-date" id="dateStamp">'03 12 15</div>
+      </div>
+
+      <input type="text" class="snap-caption" id="snapCaption" placeholder="Type caption here..." />
+    </div>
+
+    <!-- Dual Filter & AR Lens Bars -->
+    <div class="ribbon-wrap">
+      <!-- Row 1: Color Grading Filters -->
+      <div class="filter-bar">
+        <span class="filter-chip active" onclick="setFilter('f-digicam', this)">✨ 2003 Digicam</span>
+        <span class="filter-chip" onclick="setFilter('f-barbie', this)">💖 Cyber Pink</span>
+        <span class="filter-chip" onclick="setFilter('f-angel', this)">☁️ Angel Glow</span>
+        <span class="filter-chip" onclick="setFilter('f-vhs', this)">📼 VHS Tape</span>
+        <span class="filter-chip" onclick="setFilter('f-nokia', this)">📱 Nokia Blue</span>
+        <span class="filter-chip" onclick="setFilter('f-matrix', this)">📟 Matrix</span>
+        <span class="filter-chip" onclick="setFilter('f-paparazzi', this)">📷 Paparazzi B&W</span>
+        <span class="filter-chip" onclick="setFilter('f-normal', this)">🚫 No Filter</span>
+      </div>
+
+      <!-- Row 2: Snapchat-Style Live Lenses & Frames -->
+      <div class="filter-bar">
+        <span class="lens-chip active" onclick="setLens('none', this)">👁️ No Lens</span>
+        <span class="lens-chip" onclick="setLens('butterflies', this)">🦋 Butterfly Crown</span>
+        <span class="lens-chip" onclick="setLens('angel', this)">😇 Halo & Wings</span>
+        <span class="lens-chip" onclick="setLens('shades', this)">🕶️ Cyber Shades</span>
+        <span class="lens-chip" onclick="setLens('sparkles', this)">✨ Glitter Frame</span>
+        <span class="lens-chip" onclick="setLens('magazine', this)">📰 Y2K Magazine</span>
+        <span class="lens-chip" onclick="setLens('scanlines', this)">📺 CRT Scanlines</span>
+      </div>
+    </div>
+
+    <!-- Controls Deck -->
+    <div class="controls-deck">
+      <div class="shutter-row" id="liveControls">
+        <button class="tool-circle" id="flashBtn" onclick="toggleFlash()" title="Flash On/Off">⚡</button>
+        <button class="tool-circle" id="stripModeBtn" onclick="toggleStripMode()" title="4-Shot Photo Booth Strip">🎞️</button>
+        <button class="shutter-btn" onclick="handleShutter()" title="Take Snap">📸</button>
+        <button class="tool-circle" onclick="flipCamera()" title="Flip Front/Back Camera">🔄</button>
+        <button class="tool-circle" onclick="toggleCaption()" title="Add Snap Caption">💬</button>
+      </div>
+
+      <div class="edit-tools" id="editControls">
+        <div class="sticker-strip">
+          <span onclick="addSticker('🦋')">🦋</span>
+          <span onclick="addSticker('💋')">💋</span>
+          <span onclick="addSticker('🍒')">🍒</span>
+          <span onclick="addSticker('💖')">💖</span>
+          <span onclick="addSticker('✨')">✨</span>
+          <span onclick="addSticker('👑')">👑</span>
+          <span onclick="addSticker('💿')">💿</span>
+          <span onclick="addSticker('🐾')">🐾</span>
+          <span onclick="addSticker('🧸')">🧸</span>
+          <span onclick="addSticker('⚡')">⚡</span>
+        </div>
+
+        <div class="action-row">
+          <button class="y2k-btn" onclick="retakePhoto()">↩️ Retake</button>
+          <button class="y2k-btn" onclick="toggleCaption()">💬 Caption</button>
+          <button class="y2k-btn" id="drawToggleBtn" onclick="toggleDrawMode()">✏️ Draw</button>
+          <button class="y2k-btn pink" onclick="saveFinalSnap()">💾 Save Snap</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Saved Camera Roll Modal -->
+  <div class="modal-bg" id="galleryModal">
+    <div class="gallery-box">
+      <div class="titlebar">
+        <span>🖼️ My Y2K Camera Roll</span>
+        <button onclick="closeGallery()">✖</button>
+      </div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </div>
+  </div>
+
+  <script>
+    const video = document.getElementById('videoFeed');
+    const canvas = document.getElementById('photoCanvas');
+    const ctx = canvas.getContext('2d');
+    const stage = document.getElementById('stage');
+    const lensLayer = document.getElementById('lensLayer');
+
+    let stream = null;
+    let facingMode = 'user';
+    let currentFilter = 'f-digicam';
+    let currentLens = 'none';
+    let flashEnabled = true;
+    let stripMode = false;
+    let drawMode = false;
+    let isDrawing = false;
+
+    const now = new Date();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    document.getElementById('dateStamp').innerText = `'03 ${mm} ${dd}`;
+
+    async function startCamera() {
+      if (stream) stream.getTracks().forEach(t => t.stop());
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: facingMode },
+          audio: false
+        });
+        video.srcObject = stream;
+        video.classList.toggle('mirrored', facingMode === 'user');
+      } catch (err) {
+        alert('Camera permission needed! You can also click "Upload" in the top bar to decorate any photo.');
+      }
+    }
+
+    function flipCamera() {
+      facingMode = facingMode === 'user' ? 'environment' : 'user';
+      startCamera();
+    }
+
+    function toggleFlash() {
+      flashEnabled = !flashEnabled;
+      document.getElementById('flashBtn').classList.toggle('active', flashEnabled);
+    }
+
+    function toggleStripMode() {
+      stripMode = !stripMode;
+      document.getElementById('stripModeBtn').classList.toggle('active', stripMode);
+      document.getElementById('modeLabel').innerText = stripMode ? '4-SHOT STRIP' : 'SINGLE SNAP';
+    }
+
+    /* Color Filter Switcher */
+    function setFilter(filterClass, el) {
+      currentFilter = filterClass;
+      video.className = (facingMode === 'user' ? 'mirrored ' : '') + filterClass;
+      document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    /* Snapchat-Style AR Lens Switcher */
+    function setLens(lensName, el) {
+      currentLens = lensName;
+      document.querySelectorAll('.lens-chip').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      lensLayer.innerHTML = '';
+
+      if (lensName === 'butterflies') {
+        lensLayer.innerHTML = `
+          <div class="lens-butterflies">
+            <span>🦋</span><span style="transform:translateY(-12px)">✨</span><span>🦋</span><span style="transform:translateY(-12px)">💖</span><span>🦋</span>
+          </div>`;
+      } else if (lensName === 'angel') {
+        lensLayer.innerHTML = `
+          <div class="lens-angel">
+            <div class="angel-halo"></div>
+            <div class="angel-wings"><span>🪽</span><span>🪽</span></div>
+            <div></div>
+          </div>`;
+      } else if (lensName === 'shades') {
+        lensLayer.innerHTML = `<div class="lens-shades" id="draggableShades">🕶️</div>`;
+        makeTouchDraggable(document.getElementById('draggableShades'));
+      } else if (lensName === 'sparkles') {
+        lensLayer.innerHTML = `
+          <div class="lens-sparkles">
+            <div style="display:flex; justify-content:space-between;"><span>✨</span><span>💖</span></div>
+            <div style="display:flex; justify-content:space-between;"><span>💎</span><span>✨</span></div>
+          </div>`;
+      } else if (lensName === 'magazine') {
+        lensLayer.innerHTML = `
+          <div class="lens-magazine">
+            <div class="mag-title">BLING BABE</div>
+            <div class="mag-headlines">
+              <span class="mag-pill">SO FETCH! ✨</span>
+              <span class="mag-pill" style="background:#00b4d8; transform:rotate(3deg);">2003 ISSUE</span>
+            </div>
+          </div>`;
+      } else if (lensName === 'scanlines') {
+        lensLayer.innerHTML = `<div class="lens-scanlines"></div>`;
+      }
+    }
+
+    function triggerFlashEffect() {
+      if (!flashEnabled) return;
+      const flash = document.getElementById('flashOverlay');
+      flash.style.opacity = '0.95';
+      setTimeout(() => { flash.style.opacity = '0'; }, 160);
+    }
+
+    function getCanvasFilterString() {
+      switch (currentFilter) {
+        case 'f-digicam':   return 'contrast(1.22) saturate(1.35) brightness(1.08)';
+        case 'f-barbie':    return 'contrast(1.12) brightness(1.12) saturate(1.55) hue-rotate(-14deg)';
+        case 'f-angel':     return 'contrast(1.05) brightness(1.22) saturate(1.25)';
+        case 'f-nokia':     return 'grayscale(1) sepia(1) hue-rotate(155deg) saturate(3) contrast(1.3)';
+        case 'f-matrix':    return 'grayscale(1) sepia(1) hue-rotate(70deg) saturate(4) contrast(1.4)';
+        case 'f-vhs':       return 'contrast(1.35) saturate(1.6) sepia(0.25)';
+        case 'f-paparazzi': return 'grayscale(1) contrast(1.45) brightness(1.1)';
+        default:            return 'none';
+      }
+    }
+
+    async function handleShutter() {
+      if (stripMode) {
+        await captureFourStrip();
+      } else {
+        triggerFlashEffect();
+        captureSingleFrame();
+      }
+    }
+
+    function captureSingleFrame() {
+      canvas.width = video.videoWidth || 600;
+      canvas.height = video.videoHeight || 800;
+
+      ctx.save();
+      ctx.filter = getCanvasFilterString();
+      if (facingMode === 'user') {
+        ctx.translate(canvas.width, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      ctx.restore();
+
+      enterEditMode();
+    }
+
+    async function captureFourStrip() {
+      const w = video.videoWidth || 600;
+      const h = video.videoHeight || 800;
+      canvas.width = w;
+      canvas.height = h * 2;
+
+      const halfW = w / 2;
+      const halfH = h;
+      const coords = [[0, 0], [halfW, 0], [0, halfH], [halfW, halfH]];
+
+      ctx.fillStyle = '#ff1493';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < 4; i++) {
+        triggerFlashEffect();
+        ctx.save();
+        ctx.filter = getCanvasFilterString();
+        const [x, y] = coords[i];
+        if (facingMode === 'user') {
+          ctx.translate(x + halfW, y);
+          ctx.scale(-1, 1);
+          ctx.drawImage(video, 10, 10, halfW - 20, halfH - 20);
+        } else {
+          ctx.drawImage(video, x + 10, y + 10, halfW - 20, halfH - 20);
+        }
+        ctx.restore();
+        if (i < 3) await new Promise(r => setTimeout(r, 650));
+      }
+
+      enterEditMode();
+    }
+
+    function uploadBackgroundPhoto() {
+      document.getElementById('bgUploadInput').click();
+    }
+
+    function loadUploadedPhoto(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const img = new Image();
+      img.onload = () => {
+        canvas.width = img.width;
+        canvas.height = img.height;
+        ctx.filter = getCanvasFilterString();
+        ctx.drawImage(img, 0, 0);
+        enterEditMode();
+      };
+      img.src = URL.createObjectURL(file);
+    }
+
+    function enterEditMode() {
+      drawMode = false;
+      video.style.display = 'none';
+      canvas.style.display = 'block';
+      document.getElementById('liveControls').style.display = 'none';
+      document.getElementById('editControls').style.display = 'flex';
+    }
+
+    function retakePhoto() {
+      drawMode = false;
+      document.getElementById('drawToggleBtn').classList.remove('active');
+      canvas.style.display = 'none';
+      video.style.display = 'block';
+      document.getElementById('editControls').style.display = 'none';
+      document.getElementById('liveControls').style.display = 'flex';
+      document.querySelectorAll('.placed-sticker').forEach(s => s.remove());
+      const cap = document.getElementById('snapCaption');
+      cap.style.display = 'none';
+      cap.value = '';
+    }
+
+    function toggleCaption() {
+      const cap = document.getElementById('snapCaption');
+      cap.style.display = cap.style.display === 'block' ? 'none' : 'block';
+      if (cap.style.display === 'block') cap.focus();
+    }
+
+    function addSticker(emoji) {
+      const s = document.createElement('div');
+      s.className = 'placed-sticker';
+      s.innerText = emoji;
+      s.style.left = '42%';
+      s.style.top = '38%';
+      makeTouchDraggable(s);
+      stage.appendChild(s);
+    }
+
+    function makeTouchDraggable(el) {
+      let startX = 0, startY = 0;
+      const onDown = (e) => {
+        e.stopPropagation();
+        const pt = e.touches ? e.touches[0] : e;
+        startX = pt.clientX - el.offsetLeft;
+        startY = pt.clientY - el.offsetTop;
+
+        const onMove = (ev) => {
+          const mPt = ev.touches ? ev.touches[0] : ev;
+          el.style.left = (mPt.clientX - startX) + 'px';
+          el.style.top = (mPt.clientY - startY) + 'px';
+          el.style.marginTop = '0px';
+          el.style.position = 'absolute';
+        };
+        const onUp = () => {
+          window.removeEventListener('mousemove', onMove);
+          window.removeEventListener('mouseup', onUp);
+          window.removeEventListener('touchmove', onMove);
+          window.removeEventListener('touchend', onUp);
+        };
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+        window.addEventListener('touchmove', onMove);
+        window.addEventListener('touchend', onUp);
+      };
+      el.addEventListener('mousedown', onDown);
+      el.addEventListener('touchstart', onDown);
+    }
+
+    function toggleDrawMode() {
+      drawMode = !drawMode;
+      document.getElementById('drawToggleBtn').classList.toggle('active', drawMode);
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (!drawMode) return;
+      isDrawing = true;
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      ctx.beginPath();
+      ctx.moveTo((e.clientX - rect.left) * scaleX, (e.clientY - rect.top) * scaleY);
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!isDrawing || !drawMode) return;
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      ctx.strokeStyle = '#ff1493';
+      ctx.shadowColor = '#00f0ff';
+      ctx.shadowBlur = 12;
+      ctx.lineWidth = Math.max(6, canvas.width * 0.012);
+      ctx.lineCap = 'round';
+      ctx.lineTo((e.clientX - rect.left) * scaleX, (e.clientY - rect.top) * scaleY);
+      ctx.stroke();
+    });
+
+    window.addEventListener('pointerup', () => { isDrawing = false; });
+
+    /* Bake Active Lens, Stickers, Date Stamp & Caption onto Final PNG */
+    function bakeActiveLens(scaleX, scaleY) {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.save();
+
+      if (currentLens === 'butterflies') {
+        const items = ['🦋', '✨', '🦋', '💖', '🦋'];
+        ctx.font = `${Math.round(42 * scaleX)}px sans-serif`;
+        ctx.textAlign = 'center';
+        items.forEach((em, idx) => {
+          ctx.fillText(em, (w / 6) * (idx + 1), 65 * scaleY);
+        });
+      } else if (currentLens === 'angel') {
+        ctx.strokeStyle = '#fff7ae';
+        ctx.lineWidth = 6 * scaleX;
+        ctx.shadowColor = '#ffd700';
+        ctx.shadowBlur = 15;
+        ctx.beginPath();
+        ctx.ellipse(w / 2, 55 * scaleY, 75 * scaleX, 18 * scaleY, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.font = `${Math.round(56 * scaleX)}px sans-serif`;
+        ctx.textAlign = 'left';
+        ctx.fillText('🪽', 18 * scaleX, h * 0.45);
+        ctx.textAlign = 'right';
+        ctx.fillText('🪽', w - 18 * scaleX, h * 0.45);
+      } else if (currentLens === 'shades') {
+        const shades = document.getElementById('draggableShades');
+        if (shades) {
+          const rect = stage.getBoundingClientRect();
+          const sRect = shades.getBoundingClientRect();
+          const x = (sRect.left - rect.left + sRect.width / 2) * scaleX;
+          const y = (sRect.top - rect.top + sRect.height * 0.78) * scaleY;
+          ctx.font = `${Math.round(86 * scaleX)}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillText('🕶️', x, y);
+        }
+      } else if (currentLens === 'sparkles') {
+        ctx.strokeStyle = 'rgba(255, 20, 147, 0.7)';
+        ctx.lineWidth = 18 * scaleX;
+        ctx.strokeRect(0, 0, w, h);
+        ctx.font = `${Math.round(34 * scaleX)}px sans-serif`;
+        ctx.fillText('✨', 25 * scaleX, 65 * scaleY);
+        ctx.fillText('💖', w - 55 * scaleX, 65 * scaleY);
+        ctx.fillText('💎', 25 * scaleX, h - 45 * scaleY);
+        ctx.fillText('✨', w - 55 * scaleX, h - 45 * scaleY);
+      } else if (currentLens === 'magazine') {
+        ctx.strokeStyle = '#ff1493';
+        ctx.lineWidth = 16 * scaleX;
+        ctx.strokeRect(0, 0, w, h);
+        ctx.fillStyle = '#ff1493';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3 * scaleX;
+        ctx.font = `bold ${Math.round(46 * scaleX)}px Impact, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText('BLING BABE', w / 2, 68 * scaleY);
+        ctx.strokeText('BLING BABE', w / 2, 68 * scaleY);
+      } else if (currentLens === 'scanlines') {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+        for (let y = 0; y < h; y += 6) {
+          ctx.fillRect(0, y, w, 2);
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function saveFinalSnap() {
+      const rect = stage.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+
+      bakeActiveLens(scaleX, scaleY);
+
+      // Bake Stickers
+      document.querySelectorAll('.placed-sticker').forEach(s => {
+        const sRect = s.getBoundingClientRect();
+        const x = (sRect.left - rect.left + sRect.width / 2) * scaleX;
+        const y = (sRect.top - rect.top + sRect.height * 0.8) * scaleY;
+        ctx.font = `${Math.round(44 * scaleX)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText(s.innerText, x, y);
+      });
+
+      // Bake Snapchat Caption
+      const cap = document.getElementById('snapCaption');
+      if (cap.style.display === 'block' && cap.value.trim() !== '') {
+        const cRect = cap.getBoundingClientRect();
+        const yPos = (cRect.top - rect.top) * scaleY;
+        const boxH = cRect.height * scaleY;
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.68)';
+        ctx.fillRect(0, yPos, canvas.width, boxH);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `bold ${Math.round(18 * scaleX)}px "Comic Neue", cursive, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText(cap.value, canvas.width / 2, yPos + boxH * 0.68);
+      }
+
+      // Bake '03 Digicam Date Stamp
+      ctx.fillStyle = '#ffae00';
+      ctx.font = `bold ${Math.round(22 * scaleX)}px monospace`;
+      ctx.textAlign = 'right';
+      ctx.fillText(document.getElementById('dateStamp').innerText, canvas.width - 16 * scaleX, canvas.height - 16 * scaleY);
+
+      const dataUrl = canvas.toDataURL('image/png');
+      saveToRoll(dataUrl);
+
+      const link = document.createElement('a');
+      link.download = `BLING_CAM_${Date.now()}.png`;
+      link.href = dataUrl;
+      link.click();
+    }
+
+    function saveToRoll(dataUrl) {
+      try {
+        const roll = JSON.parse(localStorage.getItem('bling_cam_roll') || '[]');
+        roll.unshift(dataUrl);
+        if (roll.length > 12) roll.pop();
+        localStorage.setItem('bling_cam_roll', JSON.stringify(roll));
+        updateRollCount();
+      } catch (e) {}
+    }
+
+    function updateRollCount() {
+      const roll = JSON.parse(localStorage.getItem('bling_cam_roll') || '[]');
+      document.getElementById('rollCount').innerText = roll.length;
+    }
+
+    function openGallery() {
+      const grid = document.getElementById('galleryGrid');
+      const roll = JSON.parse(localStorage.getItem('bling_cam_roll') || '[]');
+      grid.innerHTML = roll.length ? '' : '<p style="grid-column:span 2; text-align:center;">No snaps saved yet!</p>';
+      roll.forEach((src, idx) => {
+        const card = document.createElement('div');
+        card.className = 'gallery-card';
+        card.innerHTML = `
+          <img src="${src}" />
+          <div style="margin-top:4px; display:flex; justify-content:space-between;">
+            <a href="${src}" download="bling_snap_${idx}.png" style="font-size:11px;">💾 Download</a>
+            <button onclick="deleteSnap(${idx})" style="font-size:11px; border:none; background:none; color:red; cursor:pointer;">✖</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+      document.getElementById('galleryModal').classList.add('open');
+    }
+
+    function deleteSnap(idx) {
+      const roll = JSON.parse(localStorage.getItem('bling_cam_roll') || '[]');
+      roll.splice(idx, 1);
+      localStorage.setItem('bling_cam_roll', JSON.stringify(roll));
+      updateRollCount();
+      openGallery();
+    }
+
+    function closeGallery() {
+      document.getElementById('galleryModal').classList.remove('open');
+    }
+
+    document.getElementById('flashBtn').classList.add('active');
+    updateRollCount();
+    startCamera();
+  </script>
+</body>
+</html>
